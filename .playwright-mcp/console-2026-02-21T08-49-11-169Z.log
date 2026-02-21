@@ -1,0 +1,16 @@
+[   52166ms] Error: useActions must be used within an ActionProvider
+    at useActions (http://localhost:5173/node_modules/.vite/deps/@json-render_react.js?v=d94bf2bb:439:11)
+    at ElementRenderer2 (http://localhost:5173/node_modules/.vite/deps/@json-render_react.js?v=d94bf2bb:767:23)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=d94bf2bb:18509:20)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=d94bf2bb:5654:24)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=d94bf2bb:7475:21)
+    at updateSimpleMemoComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=d94bf2bb:7264:16)
+    at updateMemoComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=d94bf2bb:7218:185)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=d94bf2bb:8786:20)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=d94bf2bb:997:72)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=d94bf2bb:12561:98)
+[   52167ms] [WARNING] %s
+
+%s
+ An error occurred in the <ElementRenderer2> component. Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries. @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=d94bf2bb:6965

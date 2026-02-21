@@ -1,6 +1,5 @@
 import { useState, useRef } from "react";
-import { Renderer } from "./components/Renderer";
-import type { Spec } from "./components/Renderer";
+import { Renderer, StateProvider, VisibilityProvider, ActionProvider, ValidationProvider } from "@json-render/react";
 import { registry } from "./components/registry";
 import "./App.css";
 
@@ -18,7 +17,7 @@ const SAMPLES = [
 ];
 
 function App() {
-  const [spec, setSpec] = useState<Spec | null>(null);
+  const [spec, setSpec] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [phase, setPhase] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -126,7 +125,15 @@ function App() {
           重新上传
         </button>
       </div>
-      <Renderer spec={spec} registry={registry} animate />
+      <StateProvider initialState={{}}>
+        <VisibilityProvider>
+          <ActionProvider handlers={{}}>
+            <ValidationProvider customFunctions={{}}>
+              <Renderer spec={spec} registry={registry} />
+            </ValidationProvider>
+          </ActionProvider>
+        </VisibilityProvider>
+      </StateProvider>
     </div>
   );
 }
