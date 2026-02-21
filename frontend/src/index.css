@@ -6,3 +6,11 @@
   color: #383838;
   background-color: #F4EFEA;
 }
+
+@keyframes specElEnter {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.spec-el-enter {
+  animation: specElEnter 0.4s ease-out both;
+}
