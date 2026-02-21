@@ -11,9 +11,10 @@ const FEATURES = [
 ];
 
 const SAMPLES = [
-  { name: "高增长创业公司", color: "#4DD4D0" },
-  { name: "稳健蓝筹企业", color: "#6FC2FF" },
-  { name: "衰退预警公司", color: "#FF6B6B" },
+  { name: "Sales & Revenue", color: "#4DD4D0" },
+  { name: "IoT & Sensors", color: "#6FC2FF" },
+  { name: "E-commerce", color: "#FF6B6B" },
+  { name: "Stock Prices", color: "#FFD500" },
 ];
 
 function App() {
@@ -54,10 +55,10 @@ function App() {
             智能分析工作台
           </h1>
           <p style={{ color: "#666", fontSize: 18, maxWidth: 500, margin: "0 auto 36px" }}>
-            上传财务数据，AI 自动分析并<strong>实时生成</strong>交互式仪表盘。无需对话，无需等待。
+            上传任意数据，AI 自动分析并<strong>实时生成</strong>交互式仪表盘。无需对话，无需等待。
           </p>
 
-          <input ref={fileRef} type="file" accept=".csv,.xlsx,.xls" hidden onChange={(e) => e.target.files?.[0] && handleUpload(e.target.files[0])} />
+          <input ref={fileRef} type="file" accept=".csv,.xlsx,.xls,.json,.tsv" hidden onChange={(e) => e.target.files?.[0] && handleUpload(e.target.files[0])} />
           <button
             onClick={() => fileRef.current?.click()}
             disabled={loading}
@@ -97,7 +98,7 @@ function App() {
             ))}
           </div>
           <div style={{ color: "#666", fontSize: 13, marginTop: 10 }}>
-            上传 CSV 或 Excel，包含 revenue, cost, net_income, total_assets 等字段即可
+            上传 CSV、Excel、JSON 或 TSV，AI 自动识别列类型并生成分析
           </div>
         </div>
 
