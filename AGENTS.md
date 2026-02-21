@@ -1,51 +1,57 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-This repository has a split architecture:
-- `backend/`: FastAPI service for file ingestion, analysis, and UI-spec generation (`main.py`, `analyzer.py`, `spec_generator.py`, `llm.py`).
-- `frontend/`: React + TypeScript (Vite) app that uploads data and renders dynamic components from backend specs (`src/components/*`).
-- `sample_data/`: Example datasets (`.csv`, `.json`, `.xlsx`, `.tsv`) for manual validation.
+- `backend/`: FastAPI service and data-to-spec pipeline (`main.py`, `analyzer.py`, `spec_generator.py`, `llm.py`).
+- `frontend/`: React + TypeScript + Vite UI (`src/components`, `src/lib/catalog.ts`, `src/App.tsx`).
+- `sample_data/`: local datasets for manual validation (CSV/TSV/JSON/XLSX).
+- Root docs: `json-render-docs.md`, `quickstart.md`.
 
-Keep backend logic modular (parse/analyze/spec/LLM separated) and register new UI elements in `frontend/src/components/registry.ts`.
+Keep backend logic data-focused (analysis/spec generation) and frontend logic presentation-focused (renderer and components).
 
 ## Build, Test, and Development Commands
-Backend (from `backend/`):
-- `python -m venv .venv && .venv\\Scripts\\activate`: create and activate virtual environment (Windows).
-- `pip install -r requirements.txt`: install backend dependencies.
-- `uvicorn main:app --reload --port 8000`: run API locally at `http://localhost:8000`.
-
-Frontend (from `frontend/`):
-- `npm install`: install packages.
-- `npm run dev`: run Vite dev server.
-- `npm run build`: type-check (`tsc -b`) and build production bundle.
-- `npm run lint`: run ESLint.
-- `npm run preview`: preview built app.
+- Backend setup/run:
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
+```
+- Frontend setup/run:
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+- Frontend quality/build:
+```powershell
+npm run lint     # ESLint on TS/TSX
+npm run build    # Type-check + production build
+npm run preview  # Preview built app
+```
 
 ## Coding Style & Naming Conventions
-- Python: PEP 8, 4-space indentation, `snake_case` for functions/variables, constants in `UPPER_SNAKE_CASE`.
-- TypeScript/React: follow ESLint + TypeScript strict mode; components use `PascalCase` filenames (for example `LineChartComp.tsx`), helpers use `camelCase`.
-- Keep props/data contracts explicit and JSON-safe between frontend and backend.
+- Python: follow PEP 8, 4-space indentation, `snake_case` for functions/variables, small focused helpers.
+- TypeScript/React: 2-space indentation, `PascalCase` for components (`StatCard.tsx`), `camelCase` for functions/props.
+- Keep component schemas and registry aligned with `frontend/src/lib/catalog.ts` and `frontend/src/components/registry.tsx`.
+- Run `npm run lint` before opening a PR.
 
 ## Testing Guidelines
-No first-party automated tests are present yet. Minimum contributor checks:
-- Run `npm run lint` and `npm run build` in `frontend/`.
-- Manually verify upload + render flow using files in `sample_data/`.
-- For backend changes, call `POST /analyze` with at least one tabular and one JSON dataset.
-
-When adding tests, prefer:
-- Frontend: Vitest + React Testing Library under `frontend/src/**/*.test.tsx`.
-- Backend: `pytest` under `backend/tests/test_*.py`.
+- No automated test suite is currently committed.
+- Minimum expectation: manual smoke test with both servers running and at least one file from `sample_data/` uploaded.
+- New tests are encouraged:
+  - Backend: `backend/tests/test_*.py` with `pytest`.
+  - Frontend: `*.test.tsx` near components or under `frontend/src/__tests__/`.
 
 ## Commit & Pull Request Guidelines
-Current history uses short, version-tagged subjects (for example `version 1.0.4 supportAllKindOfData`). Keep commits concise and focused, one logical change per commit.
-
-PRs should include:
-- What changed and why.
-- Impacted areas (`backend`, `frontend`, or both).
-- Before/after screenshots for UI changes.
-- Any env/config updates and manual verification steps.
+- Existing history uses short, release-style messages (example: `version 1.0.4 supportAllKindOfData`).
+- Prefer concise commits with clear scope, e.g. `frontend: improve chart legend layout`.
+- PRs should include:
+  - What changed and why.
+  - Manual verification steps.
+  - Screenshots/GIFs for UI changes.
+  - Any config/env updates.
 
 ## Security & Configuration Tips
-- LLM settings are loaded from environment variables (`LLM_API_KEY`, `LLM_BASE_URL`, optional `LLM_MODEL`).
-- Never commit API keys or `.env` files.
-- Avoid widening CORS or upload handling without documenting risk and rationale.
+- Configure secrets in `backend/.env` (`LLM_API_KEY`, `LLM_BASE_URL`, optional `LLM_MODEL`).
+- Never commit API keys or sensitive datasets.

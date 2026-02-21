@@ -1,8 +1,8 @@
 def generate_spec(analysis: dict) -> dict:
     summary = analysis["summary"]
     labels = analysis["labels"]
-    distributions = analysis["distributions"]
     numeric_cols = analysis["columns"]["numeric"]
+    recs = analysis.get("recommendations", [])
     filename = analysis.get("filename", "Data")
 
     elements = {
@@ -13,7 +13,7 @@ def generate_spec(analysis: dict) -> dict:
         },
     }
 
-    # Metric cards for numeric columns (top 4)
+    # Metric cards
     stat_ids = []
     for i, col in enumerate(numeric_cols[:4]):
         s = summary[col]
@@ -29,28 +29,48 @@ def generate_spec(analysis: dict) -> dict:
     if stat_ids:
         elements["stats-row"] = {"type": "MetricGroup", "children": stat_ids}
 
-    # Charts stacked vertically, each full width
-    trend_cols = [c for c in numeric_cols if "trend" in summary[c]][:2]
-    if trend_cols:
-        elements["line-chart"] = {
-            "type": "LineChart",
-            "props": {
-                "title": "Trends",
-                "labels": labels,
-                "datasets": [{"name": c, "data": summary[c]["trend"]} for c in trend_cols],
-            },
-        }
-        elements["root"]["children"].append("line-chart")
+    # Build charts from recommendations
+    chart_idx = 0
+    for rec in recs:
+        cid = f"chart-{chart_idx}"
+        chart_idx += 1
 
-    if distributions:
-        first_cat = list(distributions.keys())[0]
-        elements["pie-chart"] = {
-            "type": "PieChart",
-            "props": {"title": first_cat, "data": distributions[first_cat]},
-        }
-        elements["root"]["children"].append("pie-chart")
+        if rec["chart"] == "LineChart":
+            cols = rec["columns"]
+            elements[cid] = {
+                "type": "LineChart",
+                "props": {
+                    "title": rec["reason"],
+                    "labels": labels,
+                    "datasets": [{"name": c, "data": summary[c]["trend"]} for c in cols if "trend" in summary.get(c, {})],
+                },
+            }
+        elif rec["chart"] == "BarChart":
+            data = rec.get("data", {})
+            elements[cid] = {
+                "type": "BarChart",
+                "props": {
+                    "title": rec["reason"],
+                    "labels": list(data.keys()),
+                    "datasets": [{"name": "Value", "data": list(data.values())}],
+                },
+            }
+        elif rec["chart"] == "PieChart":
+            elements[cid] = {
+                "type": "PieChart",
+                "props": {"title": rec["reason"], "data": rec["data"]},
+            }
+        elif rec["chart"] == "ProgressBar":
+            elements[cid] = {
+                "type": "ProgressBar",
+                "props": {"label": rec["column"], "value": rec["value"]},
+            }
+        else:
+            continue
 
-    # Data table from sample rows
+        elements["root"]["children"].append(cid)
+
+    # Data table
     sample = analysis.get("sample_rows", [])
     if sample:
         cols = list(sample[0].keys())

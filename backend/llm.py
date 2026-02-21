@@ -44,14 +44,13 @@ Output format:
 
 Rules:
 1. Only use components from the catalog above
-2. Choose components intelligently based on data characteristics
-3. Charts should each take full width, stacked vertically. Only use Row + Column for small metric cards, NOT for charts.
-4. Use LineChart for sequential/time-series trends, BarChart ONLY for categorical comparisons, PieChart for proportions/distributions
-5. Must use at least 3 different chart/data component types
-6. Use ProgressBar for ratio/percentage values (0-100)
-7. If trend arrays exist in summary, use StatCard with sparkline instead of Metric
-8. IMPORTANT: Output labels and titles in the SAME LANGUAGE as the data content. If data has Chinese headers, use Chinese. If English, use English.
-9. Output ONLY valid JSON, no other text"""
+2. CRITICAL: The input contains a "recommendations" array. Each recommendation tells you WHICH chart type fits this data and WHY. Follow these recommendations. Do NOT add charts that aren't recommended (e.g. don't add a PieChart unless recommended).
+3. Charts should each take full width, stacked vertically. Only use Row + Column for small metric cards.
+4. If trend arrays exist in summary, use StatCard with sparkline instead of Metric
+5. Use ProgressBar only when recommended (percentage/ratio data)
+6. Use PieChart ONLY when recommended (few categories with part-to-whole relationship). NEVER use PieChart for frequency counts of many categories.
+7. Output labels and titles in the SAME LANGUAGE as the data content.
+8. Output ONLY valid JSON, no other text"""
 
 
 def generate_spec_with_llm(analysis: dict) -> dict:
