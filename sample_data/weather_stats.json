@@ -1,0 +1,152 @@
+[
+    {
+        "Date": "2024-01-01",
+        "Temperature": 12.8,
+        "Rainfall": 6.3
+    },
+    {
+        "Date": "2024-01-02",
+        "Temperature": 15.9,
+        "Rainfall": 3.8
+    },
+    {
+        "Date": "2024-01-03",
+        "Temperature": 23.4,
+        "Rainfall": 2.4
+    },
+    {
+        "Date": "2024-01-04",
+        "Temperature": 14.5,
+        "Rainfall": 1.3
+    },
+    {
+        "Date": "2024-01-05",
+        "Temperature": 11.3,
+        "Rainfall": 9.0
+    },
+    {
+        "Date": "2024-01-06",
+        "Temperature": 24.3,
+        "Rainfall": 2.6
+    },
+    {
+        "Date": "2024-01-07",
+        "Temperature": 21.0,
+        "Rainfall": 2.3
+    },
+    {
+        "Date": "2024-01-08",
+        "Temperature": 18.2,
+        "Rainfall": 0.1
+    },
+    {
+        "Date": "2024-01-09",
+        "Temperature": 20.7,
+        "Rainfall": 2.3
+    },
+    {
+        "Date": "2024-01-10",
+        "Temperature": 17.4,
+        "Rainfall": 2.3
+    },
+    {
+        "Date": "2024-01-11",
+        "Temperature": 15.4,
+        "Rainfall": 2.4
+    },
+    {
+        "Date": "2024-01-12",
+        "Temperature": 12.5,
+        "Rainfall": 7.8
+    },
+    {
+        "Date": "2024-01-13",
+        "Temperature": 20.2,
+        "Rainfall": 4.6
+    },
+    {
+        "Date": "2024-01-14",
+        "Temperature": 19.9,
+        "Rainfall": 2.1
+    },
+    {
+        "Date": "2024-01-15",
+        "Temperature": 15.8,
+        "Rainfall": 5.0
+    },
+    {
+        "Date": "2024-01-16",
+        "Temperature": 21.8,
+        "Rainfall": 8.0
+    },
+    {
+        "Date": "2024-01-17",
+        "Temperature": 16.9,
+        "Rainfall": 0.2
+    },
+    {
+        "Date": "2024-01-18",
+        "Temperature": 17.8,
+        "Rainfall": 0.3
+    },
+    {
+        "Date": "2024-01-19",
+        "Temperature": 10.0,
+        "Rainfall": 3.0
+    },
+    {
+        "Date": "2024-01-20",
+        "Temperature": 10.9,
+        "Rainfall": 5.8
+    },
+    {
+        "Date": "2024-01-21",
+        "Temperature": 22.3,
+        "Rainfall": 4.5
+    },
+    {
+        "Date": "2024-01-22",
+        "Temperature": 21.0,
+        "Rainfall": 8.0
+    },
+    {
+        "Date": "2024-01-23",
+        "Temperature": 13.1,
+        "Rainfall": 1.7
+    },
+    {
+        "Date": "2024-01-24",
+        "Temperature": 19.7,
+        "Rainfall": 2.1
+    },
+    {
+        "Date": "2024-01-25",
+        "Temperature": 19.2,
+        "Rainfall": 0.5
+    },
+    {
+        "Date": "2024-01-26",
+        "Temperature": 20.0,
+        "Rainfall": 3.3
+    },
+    {
+        "Date": "2024-01-27",
+        "Temperature": 16.2,
+        "Rainfall": 6.2
+    },
+    {
+        "Date": "2024-01-28",
+        "Temperature": 20.7,
+        "Rainfall": 6.6
+    },
+    {
+        "Date": "2024-01-29",
+        "Temperature": 22.7,
+        "Rainfall": 1.4
+    },
+    {
+        "Date": "2024-01-30",
+        "Temperature": 12.9,
+        "Rainfall": 8.4
+    }
+]

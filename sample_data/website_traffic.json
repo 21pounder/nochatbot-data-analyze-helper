@@ -1,0 +1,72 @@
+[
+    {
+        "Date": "2024-02-01",
+        "Visits": 4649,
+        "Bounce_Rate": 0.49
+    },
+    {
+        "Date": "2024-02-02",
+        "Visits": 1021,
+        "Bounce_Rate": 0.5
+    },
+    {
+        "Date": "2024-02-03",
+        "Visits": 4257,
+        "Bounce_Rate": 0.2
+    },
+    {
+        "Date": "2024-02-04",
+        "Visits": 3931,
+        "Bounce_Rate": 0.41
+    },
+    {
+        "Date": "2024-02-05",
+        "Visits": 3624,
+        "Bounce_Rate": 0.41
+    },
+    {
+        "Date": "2024-02-06",
+        "Visits": 3604,
+        "Bounce_Rate": 0.26
+    },
+    {
+        "Date": "2024-02-07",
+        "Visits": 4434,
+        "Bounce_Rate": 0.34
+    },
+    {
+        "Date": "2024-02-08",
+        "Visits": 1682,
+        "Bounce_Rate": 0.48
+    },
+    {
+        "Date": "2024-02-09",
+        "Visits": 4372,
+        "Bounce_Rate": 0.33
+    },
+    {
+        "Date": "2024-02-10",
+        "Visits": 4816,
+        "Bounce_Rate": 0.48
+    },
+    {
+        "Date": "2024-02-11",
+        "Visits": 3248,
+        "Bounce_Rate": 0.26
+    },
+    {
+        "Date": "2024-02-12",
+        "Visits": 1273,
+        "Bounce_Rate": 0.42
+    },
+    {
+        "Date": "2024-02-13",
+        "Visits": 2293,
+        "Bounce_Rate": 0.23
+    },
+    {
+        "Date": "2024-02-14",
+        "Visits": 2510,
+        "Bounce_Rate": 0.5
+    }
+]

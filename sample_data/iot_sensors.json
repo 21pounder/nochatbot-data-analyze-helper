@@ -1,0 +1,146 @@
+[
+    {
+        "Timestamp": "2024-02-21 00:00:00",
+        "Sensor_A": 42.69,
+        "Sensor_B": 28.5,
+        "Sensor_C": 60.97
+    },
+    {
+        "Timestamp": "2024-02-21 01:00:00",
+        "Sensor_A": 56.66,
+        "Sensor_B": 32.22,
+        "Sensor_C": 84.96
+    },
+    {
+        "Timestamp": "2024-02-21 02:00:00",
+        "Sensor_A": 56.59,
+        "Sensor_B": 30.59,
+        "Sensor_C": 80.15
+    },
+    {
+        "Timestamp": "2024-02-21 03:00:00",
+        "Sensor_A": 52.78,
+        "Sensor_B": 30.24,
+        "Sensor_C": 75.88
+    },
+    {
+        "Timestamp": "2024-02-21 04:00:00",
+        "Sensor_A": 49.37,
+        "Sensor_B": 32.51,
+        "Sensor_C": 70.7
+    },
+    {
+        "Timestamp": "2024-02-21 05:00:00",
+        "Sensor_A": 51.35,
+        "Sensor_B": 30.49,
+        "Sensor_C": 86.51
+    },
+    {
+        "Timestamp": "2024-02-21 06:00:00",
+        "Sensor_A": 55.9,
+        "Sensor_B": 29.99,
+        "Sensor_C": 61.89
+    },
+    {
+        "Timestamp": "2024-02-21 07:00:00",
+        "Sensor_A": 47.41,
+        "Sensor_B": 32.42,
+        "Sensor_C": 74.53
+    },
+    {
+        "Timestamp": "2024-02-21 08:00:00",
+        "Sensor_A": 48.65,
+        "Sensor_B": 32.88,
+        "Sensor_C": 69.75
+    },
+    {
+        "Timestamp": "2024-02-21 09:00:00",
+        "Sensor_A": 47.39,
+        "Sensor_B": 33.97,
+        "Sensor_C": 63.08
+    },
+    {
+        "Timestamp": "2024-02-21 10:00:00",
+        "Sensor_A": 50.66,
+        "Sensor_B": 31.82,
+        "Sensor_C": 65.2
+    },
+    {
+        "Timestamp": "2024-02-21 11:00:00",
+        "Sensor_A": 49.82,
+        "Sensor_B": 30.1,
+        "Sensor_C": 77.62
+    },
+    {
+        "Timestamp": "2024-02-21 12:00:00",
+        "Sensor_A": 57.74,
+        "Sensor_B": 31.86,
+        "Sensor_C": 90.4
+    },
+    {
+        "Timestamp": "2024-02-21 13:00:00",
+        "Sensor_A": 48.0,
+        "Sensor_B": 25.22,
+        "Sensor_C": 89.56
+    },
+    {
+        "Timestamp": "2024-02-21 14:00:00",
+        "Sensor_A": 41.06,
+        "Sensor_B": 29.44,
+        "Sensor_C": 88.33
+    },
+    {
+        "Timestamp": "2024-02-21 15:00:00",
+        "Sensor_A": 54.17,
+        "Sensor_B": 33.57,
+        "Sensor_C": 67.05
+    },
+    {
+        "Timestamp": "2024-02-21 16:00:00",
+        "Sensor_A": 60.57,
+        "Sensor_B": 28.14,
+        "Sensor_C": 64.13
+    },
+    {
+        "Timestamp": "2024-02-21 17:00:00",
+        "Sensor_A": 61.27,
+        "Sensor_B": 28.69,
+        "Sensor_C": 58.07
+    },
+    {
+        "Timestamp": "2024-02-21 18:00:00",
+        "Sensor_A": 49.91,
+        "Sensor_B": 31.07,
+        "Sensor_C": 57.12
+    },
+    {
+        "Timestamp": "2024-02-21 19:00:00",
+        "Sensor_A": 56.79,
+        "Sensor_B": 27.4,
+        "Sensor_C": 63.04
+    },
+    {
+        "Timestamp": "2024-02-21 20:00:00",
+        "Sensor_A": 52.08,
+        "Sensor_B": 30.15,
+        "Sensor_C": 62.7
+    },
+    {
+        "Timestamp": "2024-02-21 21:00:00",
+        "Sensor_A": 56.35,
+        "Sensor_B": 29.86,
+        "Sensor_C": 65.9
+    },
+    {
+        "Timestamp": "2024-02-21 22:00:00",
+        "Sensor_A": 47.36,
+        "Sensor_B": 29.6,
+        "Sensor_C": 57.65
+    },
+    {
+        "Timestamp": "2024-02-21 23:00:00",
+        "Sensor_A": 51.05,
+        "Sensor_B": 29.35,
+        "Sensor_C": 57.04
+    }
+]
