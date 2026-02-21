@@ -2,7 +2,7 @@ import { BarChart as RChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveConta
 
 const COLORS = ["#6FC2FF", "#FFD500", "#4DD4D0", "#FF6B6B"];
 
-export function BarChartComp({ labels, datasets }: { labels: string[]; datasets: { name: string; data: number[] }[] }) {
+export function BarChartComp({ labels, datasets, summary }: { labels: string[]; datasets: { name: string; data: number[] }[]; summary?: string }) {
   const chartData = labels.map((l, i) => {
     const row: Record<string, any> = { name: l };
     datasets.forEach((ds) => { row[ds.name] = ds.data[i]; });
@@ -22,6 +22,7 @@ export function BarChartComp({ labels, datasets }: { labels: string[]; datasets:
           ))}
         </RChart>
       </ResponsiveContainer>
+      {summary && <div style={{ color: "#666", fontSize: 13, lineHeight: 1.5, marginTop: 8, borderTop: "1px solid #e0e0e0", paddingTop: 8 }}>{summary}</div>}
     </div>
   );
 }

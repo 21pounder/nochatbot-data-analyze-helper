@@ -2,7 +2,7 @@ import { PieChart as RPie, Pie, Cell, Tooltip, Legend, ResponsiveContainer } fro
 
 const COLORS = ["#6FC2FF", "#FFD500", "#4DD4D0", "#FF6B6B", "#FF9500", "#383838"];
 
-export function PieChartComp({ data, title }: { data: { name: string; value: number }[]; title?: string }) {
+export function PieChartComp({ data, title, summary }: { data: { name: string; value: number }[]; title?: string; summary?: string }) {
   return (
     <div style={{ marginBottom: 20, border: "2px solid #383838", padding: 16, background: "#fff", boxShadow: "3px 3px 0px #383838" }}>
       {title && <div style={{ fontWeight: 700, fontSize: 13, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 12 }}>{title}</div>}
@@ -15,6 +15,7 @@ export function PieChartComp({ data, title }: { data: { name: string; value: num
           <Legend wrapperStyle={{ fontWeight: 700, fontSize: 12, textTransform: "uppercase" }} />
         </RPie>
       </ResponsiveContainer>
+      {summary && <div style={{ color: "#666", fontSize: 13, lineHeight: 1.5, marginTop: 8, borderTop: "1px solid #e0e0e0", paddingTop: 8 }}>{summary}</div>}
     </div>
   );
 }

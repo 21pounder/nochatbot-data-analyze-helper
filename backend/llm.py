@@ -27,14 +27,14 @@ Metrics:
 - StatCard: props: {label: string, value: string, trend?: string, sparkline?: number[]}
 
 Charts:
-- BarChart: props: {labels: string[], datasets: [{name: string, data: number[]}], title?: string}
-- LineChart: props: {labels: string[], datasets: [{name: string, data: number[]}], title?: string}
-- PieChart: props: {data: [{name: string, value: number}], title?: string}
+- BarChart: props: {labels: string[], datasets: [{name: string, data: number[]}], title?: string, summary?: string}
+- LineChart: props: {labels: string[], datasets: [{name: string, data: number[]}], title?: string, summary?: string}
+- PieChart: props: {data: [{name: string, value: number}], title?: string, summary?: string}
 
 Data:
 - DataTable: props: {columns: string[], rows: (string|number)[][]}
 - KPICompare: props: {items: [{label: string, current: string, previous: string, change: number}]}
-- ProgressBar: props: {label: string, value: number, max?: number, color?: string}
+- ProgressBar: props: {label: string, value: number, max?: number, color?: string, summary?: string}
 
 Alerts:
 - AlertCard: props: {level: "warning"|"success", findings: string[]}
@@ -50,7 +50,8 @@ Rules:
 5. Use ProgressBar only when recommended (percentage/ratio data)
 6. Use PieChart ONLY when recommended (few categories with part-to-whole relationship). NEVER use PieChart for frequency counts of many categories.
 7. Output labels and titles in the SAME LANGUAGE as the data content.
-8. Output ONLY valid JSON, no other text"""
+8. Every chart component (BarChart, LineChart, PieChart, ProgressBar) MUST include a "summary" string prop: one short sentence describing the key insight from that chart. Keep it concise. Use the SAME LANGUAGE as the data.
+9. Output ONLY valid JSON, no other text"""
 
 
 def generate_spec_with_llm(analysis: dict) -> dict:

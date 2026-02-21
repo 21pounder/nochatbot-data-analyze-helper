@@ -12,12 +12,12 @@ export const catalog = defineCatalog(schema, {
       description: "Top-level container section with a title",
     },
     Row: {
-      props: z.object({ gap: z.number().nullable() }),
+      props: z.object({ gap: z.number().optional() }),
       slots: ["default"],
       description: "Horizontal flex layout",
     },
     Column: {
-      props: z.object({ flex: z.number().nullable() }),
+      props: z.object({ flex: z.number().optional() }),
       slots: ["default"],
       description: "Vertical column inside a Row",
     },
@@ -30,7 +30,7 @@ export const catalog = defineCatalog(schema, {
       props: z.object({
         label: z.string(),
         value: z.string(),
-        trend: z.string().nullable(),
+        trend: z.string().optional(),
       }),
       description: "Simple metric display card",
     },
@@ -38,8 +38,8 @@ export const catalog = defineCatalog(schema, {
       props: z.object({
         label: z.string(),
         value: z.string(),
-        trend: z.string().nullable(),
-        sparkline: z.array(z.number()).nullable(),
+        trend: z.string().optional(),
+        sparkline: z.array(z.number()).optional(),
       }),
       description: "Enhanced metric card with mini sparkline chart",
     },
@@ -47,7 +47,8 @@ export const catalog = defineCatalog(schema, {
       props: z.object({
         labels: z.array(z.string()),
         datasets: z.array(datasetSchema),
-        title: z.string().nullable(),
+        title: z.string().optional(),
+        summary: z.string().optional(),
       }),
       description: "Bar chart for categorical comparisons only",
     },
@@ -55,14 +56,16 @@ export const catalog = defineCatalog(schema, {
       props: z.object({
         labels: z.array(z.string()),
         datasets: z.array(datasetSchema),
-        title: z.string().nullable(),
+        title: z.string().optional(),
+        summary: z.string().optional(),
       }),
       description: "Line chart for time-series and sequential trends",
     },
     PieChart: {
       props: z.object({
         data: z.array(z.object({ name: z.string(), value: z.number() })),
-        title: z.string().nullable(),
+        title: z.string().optional(),
+        summary: z.string().optional(),
       }),
       description: "Pie chart for proportions and distributions",
     },
@@ -88,8 +91,9 @@ export const catalog = defineCatalog(schema, {
       props: z.object({
         label: z.string(),
         value: z.number(),
-        max: z.number().nullable(),
-        color: z.string().nullable(),
+        max: z.number().optional(),
+        color: z.string().optional(),
+        summary: z.string().optional(),
       }),
       description: "Progress bar for ratio/percentage values (0-100)",
     },

@@ -37,33 +37,42 @@ def generate_spec(analysis: dict) -> dict:
 
         if rec["chart"] == "LineChart":
             cols = rec["columns"]
+            ds = [{"name": c, "data": summary[c]["trend"]} for c in cols if "trend" in summary.get(c, {})]
+            vals = [summary[c] for c in cols if c in summary]
+            s_text = ", ".join(f"{c}: avg {summary[c]['mean']}" for c in cols if c in summary) if vals else ""
             elements[cid] = {
                 "type": "LineChart",
                 "props": {
                     "title": rec["reason"],
                     "labels": labels,
-                    "datasets": [{"name": c, "data": summary[c]["trend"]} for c in cols if "trend" in summary.get(c, {})],
+                    "datasets": ds,
+                    "summary": s_text,
                 },
             }
         elif rec["chart"] == "BarChart":
             data = rec.get("data", {})
+            top = max(data, key=data.get) if data else ""
+            s_text = f"{top} has the highest value ({data[top]})" if top else ""
             elements[cid] = {
                 "type": "BarChart",
                 "props": {
                     "title": rec["reason"],
                     "labels": list(data.keys()),
                     "datasets": [{"name": "Value", "data": list(data.values())}],
+                    "summary": s_text,
                 },
             }
         elif rec["chart"] == "PieChart":
+            top = max(rec["data"], key=lambda x: x["value"]) if rec.get("data") else None
+            s_text = f"{top['name']} accounts for the largest share ({top['value']})" if top else ""
             elements[cid] = {
                 "type": "PieChart",
-                "props": {"title": rec["reason"], "data": rec["data"]},
+                "props": {"title": rec["reason"], "data": rec["data"], "summary": s_text},
             }
         elif rec["chart"] == "ProgressBar":
             elements[cid] = {
                 "type": "ProgressBar",
-                "props": {"label": rec["column"], "value": rec["value"]},
+                "props": {"label": rec["column"], "value": rec["value"], "summary": f"Current value: {rec['value']}%"},
             }
         else:
             continue

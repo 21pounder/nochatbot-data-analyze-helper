@@ -2,7 +2,7 @@ import { LineChart as RLine, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveCont
 
 const COLORS = ["#6FC2FF", "#FFD500", "#4DD4D0", "#FF6B6B", "#FF9500"];
 
-export function LineChartComp({ labels, datasets, title }: { labels: string[]; datasets: { name: string; data: number[] }[]; title?: string }) {
+export function LineChartComp({ labels, datasets, title, summary }: { labels: string[]; datasets: { name: string; data: number[] }[]; title?: string; summary?: string }) {
   const chartData = labels.map((l, i) => {
     const row: Record<string, any> = { name: l };
     datasets.forEach((ds) => { row[ds.name] = ds.data[i]; });
@@ -23,6 +23,7 @@ export function LineChartComp({ labels, datasets, title }: { labels: string[]; d
           ))}
         </RLine>
       </ResponsiveContainer>
+      {summary && <div style={{ color: "#666", fontSize: 13, lineHeight: 1.5, marginTop: 8, borderTop: "1px solid #e0e0e0", paddingTop: 8 }}>{summary}</div>}
     </div>
   );
 }
