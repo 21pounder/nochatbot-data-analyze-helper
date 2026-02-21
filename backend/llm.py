@@ -50,7 +50,7 @@ Rules:
 5. Use ProgressBar only when recommended (percentage/ratio data)
 6. Use PieChart ONLY when recommended (few categories with part-to-whole relationship). NEVER use PieChart for frequency counts of many categories.
 7. Output labels and titles in the SAME LANGUAGE as the data content.
-8. Every chart component (BarChart, LineChart, PieChart, ProgressBar) MUST include a "summary" string prop: one short sentence describing the key insight from that chart. Keep it concise. Use the SAME LANGUAGE as the data.
+8. Every chart component (BarChart, LineChart, PieChart, ProgressBar) MUST include a "summary" string prop: 2-4 sentences describing the key insights, notable patterns, outliers, and trends from that chart. Include specific numbers and comparisons where possible. Use the SAME LANGUAGE as the data.
 9. Output ONLY valid JSON, no other text"""
 
 
