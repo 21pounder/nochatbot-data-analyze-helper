@@ -45,7 +45,7 @@ Output format:
 Rules:
 1. Only use components from the catalog above
 2. Choose components intelligently based on data characteristics
-3. Use Row + Column for multi-column layouts
+3. Charts should each take full width, stacked vertically. Only use Row + Column for small metric cards, NOT for charts.
 4. Use LineChart for sequential/time-series trends, BarChart ONLY for categorical comparisons, PieChart for proportions/distributions
 5. Must use at least 3 different chart/data component types
 6. Use ProgressBar for ratio/percentage values (0-100)

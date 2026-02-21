@@ -9,7 +9,7 @@ def generate_spec(analysis: dict) -> dict:
         "root": {
             "type": "Section",
             "props": {"title": f"Analysis: {filename}"},
-            "children": ["stats-row", "charts-row"],
+            "children": ["stats-row"],
         },
     }
 
@@ -29,13 +29,9 @@ def generate_spec(analysis: dict) -> dict:
     if stat_ids:
         elements["stats-row"] = {"type": "MetricGroup", "children": stat_ids}
 
-    # Charts row
-    chart_children = []
-
-    # Line chart for first 2 numeric cols with trends
+    # Charts stacked vertically, each full width
     trend_cols = [c for c in numeric_cols if "trend" in summary[c]][:2]
     if trend_cols:
-        elements["col-line"] = {"type": "Column", "props": {"flex": 2}, "children": ["line-chart"]}
         elements["line-chart"] = {
             "type": "LineChart",
             "props": {
@@ -44,20 +40,15 @@ def generate_spec(analysis: dict) -> dict:
                 "datasets": [{"name": c, "data": summary[c]["trend"]} for c in trend_cols],
             },
         }
-        chart_children.append("col-line")
+        elements["root"]["children"].append("line-chart")
 
-    # Pie chart for first categorical distribution
     if distributions:
         first_cat = list(distributions.keys())[0]
-        elements["col-pie"] = {"type": "Column", "props": {"flex": 1}, "children": ["pie-chart"]}
         elements["pie-chart"] = {
             "type": "PieChart",
             "props": {"title": first_cat, "data": distributions[first_cat]},
         }
-        chart_children.append("col-pie")
-
-    if chart_children:
-        elements["charts-row"] = {"type": "Row", "children": chart_children}
+        elements["root"]["children"].append("pie-chart")
 
     # Data table from sample rows
     sample = analysis.get("sample_rows", [])
