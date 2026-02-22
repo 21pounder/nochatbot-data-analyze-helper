@@ -16,10 +16,21 @@ const SAMPLES = [
   { name: "Stock Prices", color: "#FFD500" },
 ];
 
+const API = "http://localhost:8000";
+
+const cardStyle = (bg: string) => ({
+  flex: 1, background: bg, border: "2px solid #383838", padding: "32px 24px",
+  boxShadow: "5px 5px 0px #383838", cursor: "pointer", transition: "all 0.15s", textAlign: "center" as const,
+});
+
 function App() {
+  const [mode, setMode] = useState<"home" | "db" | "dashboard">("home");
   const [spec, setSpec] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [phase, setPhase] = useState("");
+  const [recs, setRecs] = useState<any[]>([]);
+  const [question, setQuestion] = useState("");
+  const [recsLoading, setRecsLoading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function handleUpload(file: File) {
@@ -30,11 +41,12 @@ function App() {
     try {
       await new Promise((r) => setTimeout(r, 600));
       setPhase("AI 正在分析...");
-      const res = await fetch("http://localhost:8000/analyze", { method: "POST", body: form });
+      const res = await fetch(`${API}/analyze`, { method: "POST", body: form });
       const data = await res.json();
       setPhase("正在构建 UI...");
       await new Promise((r) => setTimeout(r, 500));
       setSpec(data.spec);
+      setMode("dashboard");
     } catch {
       alert("分析失败，请确认后端已启动");
     }
@@ -42,7 +54,34 @@ function App() {
     setPhase("");
   }
 
-  if (!spec) {
+  function enterDbMode() {
+    setMode("db");
+    setRecsLoading(true);
+    fetch(`${API}/db/recommend`).then(r => r.json()).then(d => setRecs(d.recommendations || []))
+      .catch(() => setRecs([])).finally(() => setRecsLoading(false));
+  }
+
+  async function handleDbQuery(q: string) {
+    setLoading(true);
+    setPhase("AI 正在生成查询...");
+    try {
+      const res = await fetch(`${API}/db/query`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: q }),
+      });
+      const data = await res.json();
+      setPhase("正在构建 UI...");
+      await new Promise((r) => setTimeout(r, 500));
+      setSpec(data.spec);
+      setMode("dashboard");
+    } catch {
+      alert("查询失败，请确认后端和数据库已启动");
+    }
+    setLoading(false);
+    setPhase("");
+  }
+
+  if (mode === "home") {
     return (
       <div style={{ minHeight: "100vh", background: "#F4EFEA", padding: "0 16px" }}>
         {/* Hero */}
@@ -54,23 +93,35 @@ function App() {
             智能分析工作台
           </h1>
           <p style={{ color: "#666", fontSize: 18, maxWidth: 500, margin: "0 auto 36px" }}>
-            上传任意数据，AI 自动分析并<strong>实时生成</strong>交互式仪表盘。无需对话，无需等待。
+            上传数据或连接数据库，AI 自动分析并<strong>实时生成</strong>交互式仪表盘。
           </p>
 
+          {/* Two entry cards */}
           <input ref={fileRef} type="file" accept=".csv,.xlsx,.xls,.json,.tsv" hidden onChange={(e) => e.target.files?.[0] && handleUpload(e.target.files[0])} />
-          <button
-            onClick={() => fileRef.current?.click()}
-            disabled={loading}
-            style={{
-              padding: "14px 40px", fontSize: 15, fontWeight: 700, textTransform: "uppercase",
-              border: "2px solid #383838", background: "#6FC2FF", color: "#383838", cursor: "pointer",
-              boxShadow: "5px 5px 0px #383838", transition: "all 0.15s",
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.boxShadow = "2px 2px 0px #383838"; e.currentTarget.style.transform = "translate(3px,3px)"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.boxShadow = "5px 5px 0px #383838"; e.currentTarget.style.transform = "translate(0,0)"; }}
-          >
-            {loading ? phase : "上传文件开始分析"}
-          </button>
+          <div style={{ display: "flex", gap: 20, maxWidth: 600, margin: "0 auto" }}>
+            <div
+              style={cardStyle("#6FC2FF")}
+              onClick={() => !loading && fileRef.current?.click()}
+              onMouseEnter={(e) => { e.currentTarget.style.boxShadow = "2px 2px 0px #383838"; e.currentTarget.style.transform = "translate(3px,3px)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.boxShadow = "5px 5px 0px #383838"; e.currentTarget.style.transform = "translate(0,0)"; }}
+            >
+              <div style={{ fontSize: 32, marginBottom: 10 }}>📁</div>
+              <div style={{ fontWeight: 700, fontSize: 15, textTransform: "uppercase" }}>
+                {loading ? phase : "上传文件分析"}
+              </div>
+              <div style={{ color: "#383838", fontSize: 13, marginTop: 6 }}>CSV、Excel、JSON、TSV</div>
+            </div>
+            <div
+              style={cardStyle("#4DD4D0")}
+              onClick={() => !loading && enterDbMode()}
+              onMouseEnter={(e) => { e.currentTarget.style.boxShadow = "2px 2px 0px #383838"; e.currentTarget.style.transform = "translate(3px,3px)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.boxShadow = "5px 5px 0px #383838"; e.currentTarget.style.transform = "translate(0,0)"; }}
+            >
+              <div style={{ fontSize: 32, marginBottom: 10 }}>🗄️</div>
+              <div style={{ fontWeight: 700, fontSize: 15, textTransform: "uppercase" }}>数据库查询分析</div>
+              <div style={{ color: "#383838", fontSize: 13, marginTop: 6 }}>自然语言查询 MySQL</div>
+            </div>
+          </div>
         </div>
 
         {/* Features */}
@@ -114,15 +165,70 @@ function App() {
     );
   }
 
+  if (mode === "db") {
+    return (
+      <div style={{ minHeight: "100vh", background: "#F4EFEA", padding: "0 16px" }}>
+        <div style={{ maxWidth: 900, margin: "0 auto", paddingTop: 40 }}>
+          <button onClick={() => setMode("home")} style={{ padding: "6px 16px", fontWeight: 700, fontSize: 13, border: "2px solid #383838", background: "#fff", cursor: "pointer", textTransform: "uppercase", marginBottom: 24 }}>
+            返回首页
+          </button>
+
+          <h2 style={{ fontSize: 28, fontWeight: 700, marginBottom: 24 }}>数据库查询分析</h2>
+
+          {/* NL input */}
+          <div style={{ background: "#fff", border: "2px solid #383838", padding: 20, boxShadow: "4px 4px 0px #383838", marginBottom: 24 }}>
+            <div style={{ fontWeight: 700, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>自然语言查询</div>
+            <div style={{ display: "flex", gap: 10 }}>
+              <input
+                value={question} onChange={(e) => setQuestion(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && question.trim() && !loading && handleDbQuery(question)}
+                placeholder="例：最近三个月销量前10的产品是什么？"
+                style={{ flex: 1, padding: "10px 14px", fontSize: 14, border: "2px solid #383838", outline: "none" }}
+              />
+              <button
+                onClick={() => question.trim() && !loading && handleDbQuery(question)}
+                disabled={loading || !question.trim()}
+                style={{ padding: "10px 24px", fontWeight: 700, fontSize: 13, border: "2px solid #383838", background: "#6FC2FF", cursor: "pointer", textTransform: "uppercase" }}
+              >
+                {loading ? phase : "查询"}
+              </button>
+            </div>
+          </div>
+
+          {/* Recommendations */}
+          <div style={{ fontWeight: 700, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>推荐查询</div>
+          {recsLoading ? (
+            <div style={{ color: "#666", fontSize: 14 }}>AI 正在生成推荐查询...</div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              {recs.map((r, i) => (
+                <div
+                  key={i}
+                  onClick={() => !loading && handleDbQuery(r.title)}
+                  style={{ background: "#fff", border: "2px solid #383838", padding: "16px 20px", boxShadow: "4px 4px 0px #383838", cursor: "pointer", transition: "all 0.15s" }}
+                  onMouseEnter={(e) => { e.currentTarget.style.boxShadow = "2px 2px 0px #383838"; e.currentTarget.style.transform = "translate(2px,2px)"; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.boxShadow = "4px 4px 0px #383838"; e.currentTarget.style.transform = "translate(0,0)"; }}
+                >
+                  <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 4 }}>{r.title}</div>
+                  <div style={{ color: "#666", fontSize: 13 }}>{r.description}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{ maxWidth: 1000, margin: "0 auto", padding: "24px 16px", minHeight: "100vh" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24, background: "#FFD500", border: "2px solid #383838", padding: "12px 20px", boxShadow: "4px 4px 0px #383838" }}>
         <span style={{ fontWeight: 700, fontSize: 16, textTransform: "uppercase", letterSpacing: "0.05em" }}>智能分析工作台</span>
         <button
-          onClick={() => setSpec(null)}
+          onClick={() => { setSpec(null); setMode("home"); }}
           style={{ padding: "6px 16px", fontWeight: 700, fontSize: 13, border: "2px solid #383838", background: "#fff", cursor: "pointer", textTransform: "uppercase" }}
         >
-          重新上传
+          返回首页
         </button>
       </div>
       <StateProvider initialState={{}}>
