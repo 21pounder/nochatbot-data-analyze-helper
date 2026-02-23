@@ -1,5 +1,6 @@
 import os
 import json
+import re
 import pymysql
 import pandas as pd
 from dotenv import load_dotenv
@@ -7,6 +8,10 @@ from dotenv import load_dotenv
 load_dotenv()
 
 META_PATH = os.path.join(os.path.dirname(__file__), "db_meta.json")
+FORBIDDEN_SQL_PATTERN = re.compile(
+    r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE|CREATE|REPLACE|GRANT|REVOKE)\b",
+    flags=re.IGNORECASE,
+)
 
 
 def get_connection():
@@ -43,7 +48,6 @@ def scan_schema():
         # sample values
         cur.execute(f"SELECT * FROM `{table}` LIMIT 3")
         sample_rows = cur.fetchall()
-        col_names = [c["name"] for c in columns]
         for i, c in enumerate(columns):
             c["sample"] = [row[i] for row in sample_rows if row[i] is not None]
 
@@ -75,14 +79,46 @@ def get_meta():
     return scan_schema()
 
 
-def execute_query(sql: str) -> pd.DataFrame:
-    stripped = sql.strip().rstrip(";").strip()
-    if not stripped.upper().startswith("SELECT"):
+def normalize_sql(sql: str) -> str:
+    stripped = (sql or "").strip().rstrip(";").strip()
+    # Remove leading SQL comments before validation.
+    cleaned = re.sub(r"^(--[^\n]*\n|/\*.*?\*/\s*)*", "", stripped, flags=re.DOTALL).strip()
+    return cleaned
+
+
+def validate_select_sql(sql: str, require_from: bool = False) -> str:
+    cleaned = normalize_sql(sql)
+    if not cleaned:
+        raise ValueError("SQL is empty")
+    if ";" in cleaned:
+        raise ValueError("Multiple SQL statements are not allowed")
+
+    first_word = cleaned.split()[0].upper() if cleaned.split() else ""
+    if first_word not in ("SELECT", "WITH"):
         raise ValueError("Only SELECT queries are allowed")
+
+    if FORBIDDEN_SQL_PATTERN.search(cleaned):
+        raise ValueError("Only read-only SELECT queries are allowed")
+
+    # Reject placeholder outputs often produced by LLMs.
+    if re.search(r"\bSELECT\s+statement\.?\b", cleaned, flags=re.IGNORECASE):
+        raise ValueError("LLM returned a placeholder SQL instead of a real query")
+
+    if require_from and first_word == "SELECT" and "FROM" not in cleaned.upper():
+        raise ValueError("Generated SQL must include a FROM clause")
+
+    return cleaned
+
+
+def execute_query(sql: str) -> pd.DataFrame:
+    cleaned = validate_select_sql(sql)
 
     conn = get_connection()
     try:
-        df = pd.read_sql(sql, conn)
-        return df.head(5000)
+        with conn.cursor() as cur:
+            cur.execute(cleaned)
+            rows = cur.fetchmany(5000)
+            columns = [desc[0] for desc in (cur.description or [])]
+        return pd.DataFrame(rows, columns=columns)
     finally:
         conn.close()

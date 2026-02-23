@@ -1,9 +1,11 @@
-import os
 import json
+import os
+
 import httpx
-from openai import OpenAI
 from dotenv import load_dotenv
-from db import get_meta
+from openai import OpenAI
+
+from db import get_meta, validate_select_sql
 
 load_dotenv()
 
@@ -14,7 +16,7 @@ client = OpenAI(
 )
 
 
-def _schema_context():
+def _schema_context() -> str:
     meta = get_meta()
     return json.dumps(meta, ensure_ascii=False)
 
@@ -24,16 +26,19 @@ def generate_recommendations() -> list[dict]:
     resp = client.chat.completions.create(
         model=os.getenv("LLM_MODEL", "claude-opus-4-6-thinking"),
         messages=[
-            {"role": "system", "content": (
-                "You are a data analyst. Given a database schema, generate 4-5 recommended analytical queries. "
-                "Each query should reveal meaningful business insights.\n"
-                "Output JSON array: [{\"title\": \"...\", \"description\": \"...\", \"sql\": \"SELECT ...\"}]\n"
-                "Rules:\n"
-                "1. Only SELECT statements\n"
-                "2. Titles and descriptions in the SAME LANGUAGE as the data/column names\n"
-                "3. Queries should cover different analytical angles (trends, distributions, comparisons, rankings)\n"
-                "4. Output ONLY valid JSON, no other text"
-            )},
+            {
+                "role": "system",
+                "content": (
+                    "You are a data analyst. Given a database schema, generate 4-5 recommended analytical queries. "
+                    "Each query should reveal meaningful business insights.\n"
+                    "Output JSON array: [{\"title\": \"...\", \"description\": \"...\", \"sql\": \"SELECT ...\"}]\n"
+                    "Rules:\n"
+                    "1. Only SELECT statements\n"
+                    "2. Titles and descriptions in the SAME LANGUAGE as the data/column names\n"
+                    "3. Queries should cover different analytical angles (trends, distributions, comparisons, rankings)\n"
+                    "4. Output ONLY valid JSON, no other text"
+                ),
+            },
             {"role": "user", "content": f"Database schema:\n{ctx}"},
         ],
         max_tokens=2048,
@@ -51,21 +56,51 @@ def nl_to_sql(question: str) -> str:
     resp = client.chat.completions.create(
         model=os.getenv("LLM_MODEL", "claude-opus-4-6-thinking"),
         messages=[
-            {"role": "system", "content": (
-                "You are a SQL expert. Given a database schema and a natural language question, "
-                "generate a single SELECT SQL query that answers the question.\n"
-                "Rules:\n"
-                "1. Only SELECT statements\n"
-                "2. Use proper JOINs based on the foreign key relationships\n"
-                "3. Output ONLY the SQL query, no explanation, no markdown"
-            )},
+            {
+                "role": "system",
+                "content": (
+                    "You are a SQL expert. Given a database schema and a natural language question, "
+                    "generate one executable SELECT SQL query.\n"
+                    "Rules:\n"
+                    "1. Only SELECT statements\n"
+                    "2. Use proper JOINs based on foreign key relationships\n"
+                    "3. Output ONLY the SQL query, no explanation, no markdown\n"
+                    "4. If the question is not answerable by one SQL query over this schema, output exactly:\n"
+                    "NO_SQL: <short Chinese reason>"
+                ),
+            },
             {"role": "user", "content": f"Database schema:\n{ctx}\n\nQuestion: {question}"},
         ],
         max_tokens=1024,
     )
     text = resp.choices[0].message.content.strip()
+    print(f"[NL2SQL DEBUG] raw LLM response:\n{text}")
+    print("[NL2SQL DEBUG] --- end raw ---")
+
+    if text.upper().startswith("NO_SQL:"):
+        reason = text.split(":", 1)[1].strip() or "This question is not suitable for direct SQL conversion."
+        raise ValueError(reason)
+
+    candidates: list[str] = []
     if "```" in text:
-        text = text.split("```")[1]
-        if text.startswith("sql"):
-            text = text[3:]
-    return text.strip()
+        for part in text.split("```")[1:]:
+            cleaned = part.strip()
+            if cleaned.lower().startswith("sql"):
+                cleaned = cleaned[3:].strip()
+            candidates.append(cleaned)
+    candidates.append(text)
+
+    for candidate in candidates:
+        try:
+            return validate_select_sql(candidate, require_from=True)
+        except ValueError:
+            continue
+
+    upper = text.upper()
+    for keyword in ("WITH", "SELECT"):
+        idx = upper.find(keyword)
+        if idx != -1:
+            snippet = text[idx:].strip()
+            return validate_select_sql(snippet, require_from=True)
+
+    raise ValueError("LLM did not generate a valid SQL query for this question.")

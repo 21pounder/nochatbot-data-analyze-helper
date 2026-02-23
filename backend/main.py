@@ -1,17 +1,28 @@
-from fastapi import FastAPI, UploadFile, Query
+from fastapi import FastAPI, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+
 from analyzer import analyze
-from spec_generator import generate_spec
+from db import execute_query, scan_schema
+from e2b_runner import deep_analyze
 from llm import generate_spec_with_llm
-from db import scan_schema, execute_query
 from nl2sql import generate_recommendations, nl_to_sql
+from spec_generator import generate_spec
 
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
 class QueryRequest(BaseModel):
+    question: str
+
+
+class SqlRequest(BaseModel):
+    sql: str
+
+
+class DeepRequest(BaseModel):
+    data_csv: str
     question: str
 
 
@@ -44,8 +55,24 @@ async def db_recommend():
 
 @app.post("/db/query")
 async def db_query(req: QueryRequest):
-    sql = nl_to_sql(req.question)
-    df = execute_query(sql)
+    try:
+        sql = nl_to_sql(req.question)
+    except ValueError as e:
+        return {
+            "error": (
+                "Cannot convert this question to executable SQL. "
+                "Ask a more concrete data query.\n"
+                f"Reason: {e}"
+            )
+        }
+
+    print(f"[NL2SQL] question: {req.question}")
+    print(f"[NL2SQL] generated sql: {repr(sql)}")
+    try:
+        df = execute_query(sql)
+    except Exception as e:
+        return {"error": f"SQL execution failed: {e}"}
+
     data = df.to_csv(index=False).encode("utf-8")
     analysis = analyze(data, "query_result.csv")
     try:
@@ -54,3 +81,26 @@ async def db_query(req: QueryRequest):
         print(f"LLM failed, falling back to template: {e}")
         spec = generate_spec(analysis)
     return {"spec": spec, "analysis": analysis, "sql": sql}
+
+
+@app.post("/db/query-sql")
+async def db_query_sql(req: SqlRequest):
+    try:
+        df = execute_query(req.sql)
+    except Exception as e:
+        return {"error": f"SQL execution failed: {e}"}
+
+    data = df.to_csv(index=False).encode("utf-8")
+    analysis = analyze(data, "query_result.csv")
+    try:
+        spec = generate_spec_with_llm(analysis)
+    except Exception as e:
+        print(f"LLM failed, falling back to template: {e}")
+        spec = generate_spec(analysis)
+    return {"spec": spec, "analysis": analysis, "sql": req.sql}
+
+
+@app.post("/analyze/deep")
+async def analyze_deep(req: DeepRequest):
+    result = deep_analyze(req.data_csv, req.question)
+    return result

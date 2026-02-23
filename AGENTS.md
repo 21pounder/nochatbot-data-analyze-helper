@@ -1,57 +1,47 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-- `backend/`: FastAPI service and data-to-spec pipeline (`main.py`, `analyzer.py`, `spec_generator.py`, `llm.py`).
-- `frontend/`: React + TypeScript + Vite UI (`src/components`, `src/lib/catalog.ts`, `src/App.tsx`).
-- `sample_data/`: local datasets for manual validation (CSV/TSV/JSON/XLSX).
-- Root docs: `json-render-docs.md`, `quickstart.md`.
-
-Keep backend logic data-focused (analysis/spec generation) and frontend logic presentation-focused (renderer and components).
+- `backend/`: FastAPI service and analysis pipeline (`main.py`, `analyzer.py`, `llm.py`, `db.py`, `nl2sql.py`).
+- `frontend/`: React 19 + TypeScript app (Vite). UI components live in `frontend/src/components/`, JSON catalog/registry in `frontend/src/lib/` and `frontend/src/components/registry.tsx`.
+- `sample_data/`: local datasets for smoke testing uploads.
+- `resource/`: demo media assets.
+- `.github/workflows/pylint.yml`: Python lint CI job.
 
 ## Build, Test, and Development Commands
-- Backend setup/run:
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
-```
-- Frontend setup/run:
-```powershell
-cd frontend
-npm install
-npm run dev
-```
+- Backend setup:
+  - `cd backend && pip install -r requirements.txt`
+  - `uvicorn main:app --reload --port 8000` (runs API at `http://localhost:8000`)
+- Frontend setup:
+  - `cd frontend && npm install`
+  - `npm run dev` (local app at `http://localhost:5173`)
 - Frontend quality/build:
-```powershell
-npm run lint     # ESLint on TS/TSX
-npm run build    # Type-check + production build
-npm run preview  # Preview built app
-```
+  - `npm run lint` (ESLint for `ts/tsx`)
+  - `npm run build` (TypeScript compile + Vite production build)
+  - `npm run preview` (serve built app)
 
 ## Coding Style & Naming Conventions
-- Python: follow PEP 8, 4-space indentation, `snake_case` for functions/variables, small focused helpers.
-- TypeScript/React: 2-space indentation, `PascalCase` for components (`StatCard.tsx`), `camelCase` for functions/props.
-- Keep component schemas and registry aligned with `frontend/src/lib/catalog.ts` and `frontend/src/components/registry.tsx`.
-- Run `npm run lint` before opening a PR.
+- Python: 4-space indentation, `snake_case` for functions/variables, small focused functions.
+- TypeScript/React: `PascalCase` for components (`StatCard.tsx`), `camelCase` for helpers/hooks.
+- Keep component contracts aligned with the JSON render catalog (`BarChart`, `LineChart`, `PieChart`, etc.).
+- Run `npm run lint` before opening a PR; keep imports and unused variables clean.
 
 ## Testing Guidelines
-- No automated test suite is currently committed.
-- Minimum expectation: manual smoke test with both servers running and at least one file from `sample_data/` uploaded.
-- New tests are encouraged:
-  - Backend: `backend/tests/test_*.py` with `pytest`.
-  - Frontend: `*.test.tsx` near components or under `frontend/src/__tests__/`.
+- There is no committed unit-test suite yet for backend or frontend.
+- Minimum check before PR:
+  - `npm run lint`
+  - `npm run build`
+  - Manual smoke test: upload at least one file from `sample_data/` and verify dashboard rendering.
+- For backend logic changes, add targeted tests when introducing non-trivial parsing/query behavior.
 
 ## Commit & Pull Request Guidelines
-- Existing history uses short, release-style messages (example: `version 1.0.4 supportAllKindOfData`).
-- Prefer concise commits with clear scope, e.g. `frontend: improve chart legend layout`.
+- Current history is release-oriented (`version <semver> <note>`, e.g., `version 2.1.0 support personal database analyze`).
+- Prefer concise, imperative commit subjects; include scope when useful (e.g., `backend: tighten SQL guard`).
 - PRs should include:
-  - What changed and why.
-  - Manual verification steps.
-  - Screenshots/GIFs for UI changes.
-  - Any config/env updates.
+  - What changed and why
+  - Manual verification steps
+  - UI screenshots/GIFs for frontend changes
+  - Linked issue/task reference
 
 ## Security & Configuration Tips
-- Configure secrets in `backend/.env` (`LLM_API_KEY`, `LLM_BASE_URL`, optional `LLM_MODEL`).
-- Never commit API keys or sensitive datasets.
+- Use `backend/.env` for `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`, and DB credentials (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`).
+- Never commit secrets. Keep generated metadata (`backend/db_meta.json`) out of version control.
