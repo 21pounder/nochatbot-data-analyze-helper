@@ -1,13 +1,53 @@
 import os
 import json
 import re
+import asyncio
+import tempfile
 import pymysql
 import pandas as pd
 from dotenv import load_dotenv
 
 load_dotenv()
 
-META_PATH = os.path.join(os.path.dirname(__file__), "db_meta.json")
+_meta_cache: dict = {}
+_memu_service = None
+
+
+def _get_memu_service():
+    global _memu_service
+    if _memu_service is None:
+        try:
+            from memu.app import MemoryService
+            _memu_service = MemoryService(
+                llm_profiles={
+                    "default": {
+                        "base_url": os.getenv("LLM_BASE_URL", ""),
+                        "api_key": os.getenv("LLM_API_KEY", ""),
+                        "chat_model": os.getenv("LLM_MODEL", ""),
+                        "client_backend": "sdk",
+                    },
+                    "embedding": {
+                        "base_url": os.getenv("LLM_BASE_URL", ""),
+                        "api_key": os.getenv("LLM_API_KEY", ""),
+                        "embed_model": os.getenv("EMBED_MODEL", "text-embedding-3-small"),
+                    },
+                },
+                database_config={"metadata_store": {"provider": "inmemory"}},
+            )
+        except Exception as e:
+            print(f"[memU] Failed to initialize: {e}")
+    return _memu_service
+
+
+_SAFE_IDENTIFIER = re.compile(r"^[A-Za-z0-9_\u4e00-\u9fff]+$")
+
+
+def _check_identifier(name: str) -> str:
+    if not _SAFE_IDENTIFIER.match(name):
+        raise ValueError(f"Unsafe identifier: {name}")
+    return name
+
+
 FORBIDDEN_SQL_PATTERN = re.compile(
     r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE|CREATE|REPLACE|GRANT|REVOKE)\b",
     flags=re.IGNORECASE,
@@ -26,6 +66,7 @@ def get_connection():
 
 
 def scan_schema():
+    global _meta_cache
     conn = get_connection()
     cur = conn.cursor()
     cur.execute("SHOW TABLES")
@@ -34,6 +75,7 @@ def scan_schema():
     meta = {"database": os.getenv("DB_NAME", ""), "tables": [], "relationships": []}
 
     for table in tables:
+        _check_identifier(table)
         cur.execute(f"SELECT COUNT(*) FROM `{table}`")
         row_count = cur.fetchone()[0]
 
@@ -66,16 +108,32 @@ def scan_schema():
     cur.close()
     conn.close()
 
-    with open(META_PATH, "w", encoding="utf-8") as f:
-        json.dump(meta, f, ensure_ascii=False, indent=2, default=str)
+    _meta_cache = json.loads(json.dumps(meta, default=str))
+    return _meta_cache
 
+
+async def async_scan_schema():
+    """Async wrapper: scans DB then memorizes schema into memU."""
+    meta = await asyncio.to_thread(scan_schema)
+    try:
+        svc = _get_memu_service()
+        if svc:
+            tmp = tempfile.NamedTemporaryFile(
+                mode="w", suffix=".json", delete=False, encoding="utf-8",
+            )
+            json.dump(meta, tmp, ensure_ascii=False, default=str)
+            tmp.close()
+            await svc.memorize(resource_url=tmp.name, modality="document")
+            os.unlink(tmp.name)
+            print("[memU] Schema memorized successfully")
+    except Exception as e:
+        print(f"[memU] Memorize failed (non-fatal): {e}")
     return meta
 
 
 def get_meta():
-    if os.path.exists(META_PATH):
-        with open(META_PATH, "r", encoding="utf-8") as f:
-            return json.load(f)
+    if _meta_cache:
+        return _meta_cache
     return scan_schema()
 
 

@@ -1,11 +1,15 @@
 import json
 import os
+import time
 
 import httpx
 from dotenv import load_dotenv
 from openai import OpenAI
 
 from db import get_meta, validate_select_sql
+
+_rec_cache: dict = {"data": None, "ts": 0}
+REC_CACHE_TTL = int(os.getenv("REC_CACHE_TTL", 3600))
 
 load_dotenv()
 
@@ -21,7 +25,11 @@ def _schema_context() -> str:
     return json.dumps(meta, ensure_ascii=False)
 
 
-def generate_recommendations() -> list[dict]:
+def generate_recommendations(force: bool = False) -> list[dict]:
+    now = time.time()
+    if not force and _rec_cache["data"] is not None and now - _rec_cache["ts"] < REC_CACHE_TTL:
+        return _rec_cache["data"]
+
     ctx = _schema_context()
     resp = client.chat.completions.create(
         model=os.getenv("LLM_MODEL", "claude-opus-4-6-thinking"),
@@ -48,7 +56,10 @@ def generate_recommendations() -> list[dict]:
         text = text.split("```")[1]
         if text.startswith("json"):
             text = text[4:]
-    return json.loads(text.strip())
+    result = json.loads(text.strip())
+    _rec_cache["data"] = result
+    _rec_cache["ts"] = time.time()
+    return result
 
 
 def nl_to_sql(question: str) -> str:

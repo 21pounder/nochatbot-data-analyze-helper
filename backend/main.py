@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from analyzer import analyze
-from db import execute_query, scan_schema
+from db import async_scan_schema, execute_query
 from e2b_runner import deep_analyze
 from llm import generate_spec_with_llm
 from nl2sql import generate_recommendations, nl_to_sql
@@ -11,6 +11,17 @@ from spec_generator import generate_spec
 
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+
+@app.on_event("startup")
+async def _warm_recommend_cache():
+    try:
+        from db import scan_schema
+        scan_schema()
+        generate_recommendations()
+        print("[startup] Recommendation cache warmed")
+    except Exception as e:
+        print(f"[startup] Cache warm failed (non-fatal): {e}")
 
 
 class QueryRequest(BaseModel):
@@ -43,7 +54,7 @@ async def analyze_file(file: UploadFile, mode: str = Query("ai")):
 
 @app.post("/db/scan")
 async def db_scan():
-    meta = scan_schema()
+    meta = await async_scan_schema()
     return {"ok": True, "tables": len(meta["tables"])}
 
 

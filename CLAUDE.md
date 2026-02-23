@@ -2,53 +2,58 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Project Overview
-
-AI-powered data analysis platform: upload a dataset (CSV, Excel, JSON, TSV) → automatic analysis → dynamic interactive dashboard. No chatbot interaction required.
-
 ## Commands
 
-### Backend
+**Backend:**
 ```bash
 cd backend
 pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
 
-### Frontend
+**Frontend:**
 ```bash
 cd frontend
 npm install
-npm run dev       # Dev server at localhost:5173
-npm run build     # tsc -b && vite build
-npm run lint      # ESLint
+npm run dev    # Vite dev server on :5173
+npm run build  # Production build
 ```
 
-### Manual Testing
-Upload files from `sample_data/` through the frontend UI, or POST to `/analyze?mode=ai|template`.
+**Environment variables (backend/.env):**
+`LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `REC_CACHE_TTL`
 
 ## Architecture
 
-**Data flow:** File upload → `POST /analyze` → analyzer.py parses & analyzes → llm.py generates UI spec (falls back to spec_generator.py templates) → frontend Renderer renders dynamic dashboard.
+AI-powered data analysis platform: upload a file or query a database → auto-generate an interactive dashboard (no chat).
 
-### Backend (FastAPI, Python)
-- `main.py` — Single endpoint `POST /analyze`, CORS open, mode param switches AI vs template
-- `analyzer.py` — `read_file()` parses all formats, `analyze()` returns stats, correlations, chart recommendations
-- `llm.py` — `generate_spec_with_llm()` calls OpenAI-compatible API (configured via `.env`: `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`)
-- `spec_generator.py` — `generate_spec()` template-based fallback when LLM fails
+**Data flow:** File/DB query → `analyzer.py` (parse, stats, chart recommendations) → `llm.py` (generate json-render spec) → fallback to `spec_generator.py` if LLM fails → frontend renders spec via `Renderer.tsx`.
 
-### Frontend (React 19 + TypeScript + Vite)
-- `App.tsx` — Upload UI + loading states + renders dashboard via `Renderer`
-- `components/Renderer.tsx` — Custom recursive spec renderer with staggered animation (350ms intervals)
-- `components/registry.tsx` — Maps spec component types to React implementations
-- `lib/catalog.ts` — json-render component catalog with Zod schemas defining: Section, Row, Column, MetricGroup, Metric, StatCard, BarChart, LineChart, PieChart, DataTable, KPICompare, ProgressBar, AlertCard
-- Chart components (`BarChartComp`, `LineChartComp`, `PieChartComp`) wrap Recharts
+**Backend endpoints:**
+- `POST /analyze` — file upload → spec
+- `POST /db/scan` — scan MySQL schema
+- `GET /db/recommend` — cached recommended queries (TTL via `REC_CACHE_TTL`, default 1h)
+- `POST /db/query` — natural language → SQL → spec
+- `POST /db/query-sql` — raw SQL → spec
+- `POST /analyze/deep` — e2b sandbox deep analysis
 
-### Key Dependency
-The UI spec system uses `@json-render/core` and `@json-render/react` (Vercel Labs). Documentation is in `json-render-docs.md`.
+## Key Patterns
 
-## Coding Conventions
+**Component system (three layers):**
+1. `frontend/src/lib/catalog.ts` — Zod schemas defining all component types and props
+2. `frontend/src/components/registry.tsx` — maps type strings to React components via `@json-render/react`
+3. `frontend/src/components/Renderer.tsx` — recursive renderer that walks the spec tree with staggered animation
 
-- Backend uses no automated tests; verify by running lint/build and testing with sample data
-- The LLM system prompt (in `llm.py`) constrains output to only use components defined in the catalog
-- UI is bilingual (English & Chinese)
+**Spec format:** `{ root: "id", elements: { "id": { type, props, children? } } }`. The LLM must only use component types defined in the catalog.
+
+**LLM fallback:** `main.py` always tries `generate_spec_with_llm()` first, catches any exception, falls back to `generate_spec()` (template-based, deterministic).
+
+**NL2SQL pipeline:** `nl2sql.py` sends schema context + question to LLM → extracts SQL from response (handles markdown wrapping) → `db.py` validates it's SELECT-only via regex + keyword checks.
+
+## Important Conventions
+
+- Every chart component MUST include a `summary` prop (2-4 sentences with specific numbers/patterns).
+- LLM output language must match the data's language (Chinese data → Chinese labels).
+- `analyzer.py` truncates to last 30 rows (`MAX_ROWS=30`) for display; `db.py` limits queries to 5000 rows.
+- SQL safety: `_check_identifier()` whitelist validates table/column names; `FORBIDDEN_SQL_PATTERN` blocks destructive statements.
+- Recommendation cache warms on server startup (`@app.on_event("startup")`).
+- The LLM system prompt in `llm.py` strictly constrains which chart types can be used based on analyzer recommendations — don't add unrecommended charts.

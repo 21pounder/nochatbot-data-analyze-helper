@@ -1,0 +1,10 @@
+[     159ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ https://memu.pro/docs/open-source/quick-start:0
+[     233ms] Error: Minified React error #418; visit https://react.dev/errors/418?args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+    at rv (https://memu.pro/_next/static/chunks/4bd1b696-03aa8de4479a0eac.js:1:30570)
+    at ol (https://memu.pro/_next/static/chunks/4bd1b696-03aa8de4479a0eac.js:1:75211)
+    at uu (https://memu.pro/_next/static/chunks/4bd1b696-03aa8de4479a0eac.js:1:112190)
+    at https://memu.pro/_next/static/chunks/4bd1b696-03aa8de4479a0eac.js:1:108289
+    at https://memu.pro/_next/static/chunks/4bd1b696-03aa8de4479a0eac.js:1:108296
+    at i8 (https://memu.pro/_next/static/chunks/4bd1b696-03aa8de4479a0eac.js:1:108393)
+    at uD (https://memu.pro/_next/static/chunks/4bd1b696-03aa8de4479a0eac.js:1:129031)
+    at MessagePort.T (https://memu.pro/_next/static/chunks/1517-1fd9f91025ad25f2.js:1:124686)

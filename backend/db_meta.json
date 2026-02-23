@@ -1,0 +1,1048 @@
+{
+  "database": "ecommerce_db",
+  "tables": [
+    {
+      "name": "categories",
+      "row_count": 7,
+      "columns": [
+        {
+          "name": "category_id",
+          "type": "int",
+          "primary_key": true,
+          "nullable": false,
+          "sample": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "category_name",
+          "type": "varchar(100)",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            "Electronics",
+            "Computers",
+            "Smartphones"
+          ]
+        },
+        {
+          "name": "parent_category_id",
+          "type": "int",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        }
+      ]
+    },
+    {
+      "name": "coupons",
+      "row_count": 1,
+      "columns": [
+        {
+          "name": "coupon_id",
+          "type": "int",
+          "primary_key": true,
+          "nullable": false,
+          "sample": [
+            1
+          ]
+        },
+        {
+          "name": "coupon_code",
+          "type": "varchar(50)",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            "WELCOME2026"
+          ]
+        },
+        {
+          "name": "discount_type",
+          "type": "enum('Percentage','Fixed Amount')",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            "Fixed Amount"
+          ]
+        },
+        {
+          "name": "discount_value",
+          "type": "decimal(10,2)",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            "50.00"
+          ]
+        },
+        {
+          "name": "minimum_order_amount",
+          "type": "decimal(10,2)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            "200.00"
+          ]
+        },
+        {
+          "name": "valid_from",
+          "type": "datetime",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            "2026-01-01 00:00:00"
+          ]
+        },
+        {
+          "name": "valid_until",
+          "type": "datetime",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            "2026-12-31 00:00:00"
+          ]
+        },
+        {
+          "name": "usage_limit",
+          "type": "int",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            1
+          ]
+        },
+        {
+          "name": "used_count",
+          "type": "int",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            0
+          ]
+        },
+        {
+          "name": "is_active",
+          "type": "tinyint(1)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "customer_reviews",
+      "row_count": 0,
+      "columns": [
+        {
+          "name": "review_id",
+          "type": "int",
+          "primary_key": true,
+          "nullable": false,
+          "sample": []
+        },
+        {
+          "name": "user_id",
+          "type": "int",
+          "primary_key": false,
+          "nullable": false,
+          "sample": []
+        },
+        {
+          "name": "product_id",
+          "type": "int",
+          "primary_key": false,
+          "nullable": false,
+          "sample": []
+        },
+        {
+          "name": "order_id",
+          "type": "int",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "rating",
+          "type": "int",
+          "primary_key": false,
+          "nullable": false,
+          "sample": []
+        },
+        {
+          "name": "review_text",
+          "type": "text",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "review_date",
+          "type": "datetime",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "is_approved",
+          "type": "tinyint(1)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        }
+      ]
+    },
+    {
+      "name": "daily_budget",
+      "row_count": 50,
+      "columns": [
+        {
+          "name": "budget_id",
+          "type": "int",
+          "primary_key": true,
+          "nullable": false,
+          "sample": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "budget_date",
+          "type": "date",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            "2026-01-01",
+            "2026-01-02",
+            "2026-01-03"
+          ]
+        },
+        {
+          "name": "advertising_cost",
+          "type": "decimal(10,2)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            "1188.37",
+            "1239.48",
+            "870.41"
+          ]
+        },
+        {
+          "name": "operational_cost",
+          "type": "decimal(10,2)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            "1000.00",
+            "1000.00",
+            "1000.00"
+          ]
+        },
+        {
+          "name": "other_cost",
+          "type": "decimal(10,2)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            "0.00",
+            "0.00",
+            "0.00"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "order_items",
+      "row_count": 1019,
+      "columns": [
+        {
+          "name": "order_item_id",
+          "type": "int",
+          "primary_key": true,
+          "nullable": false,
+          "sample": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "order_id",
+          "type": "int",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "name": "product_id",
+          "type": "int",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            5,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "quantity",
+          "type": "int",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "name": "price_at_purchase",
+          "type": "decimal(10,2)",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            "499.00",
+            "5000.00",
+            "150.00"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "orders",
+      "row_count": 500,
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "int",
+          "primary_key": true,
+          "nullable": false,
+          "sample": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "int",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            40,
+            11,
+            33
+          ]
+        },
+        {
+          "name": "order_date",
+          "type": "datetime",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            "2026-01-26 01:00:00",
+            "2026-02-08 10:00:00",
+            "2026-02-15 19:00:00"
+          ]
+        },
+        {
+          "name": "total_amount",
+          "type": "decimal(10,2)",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            "998.00",
+            "10300.00",
+            "6900.00"
+          ]
+        },
+        {
+          "name": "payment_status",
+          "type": "enum('Pending','Paid','Refunded','Cancelled')",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            "Pending",
+            "Pending",
+            "Pending"
+          ]
+        },
+        {
+          "name": "shipping_address",
+          "type": "text",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "payment_method",
+          "type": "varchar(50)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "shipping_method",
+          "type": "varchar(50)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "order_status",
+          "type": "enum('Pending','Processing','Shipped','Delivered','Cancelled','Returned')",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            "Delivered",
+            "Delivered",
+            "Cancelled"
+          ]
+        },
+        {
+          "name": "coupon_id",
+          "type": "int",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "discount_amount",
+          "type": "decimal(10,2)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            "0.00",
+            "0.00",
+            "0.00"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "products",
+      "row_count": 7,
+      "columns": [
+        {
+          "name": "product_id",
+          "type": "int",
+          "primary_key": true,
+          "nullable": false,
+          "sample": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "product_name",
+          "type": "varchar(255)",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            "Laptop Pro 14",
+            "Smartphone X",
+            "Wireless Mouse"
+          ]
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "category_id",
+          "type": "int",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            2,
+            3,
+            2
+          ]
+        },
+        {
+          "name": "price",
+          "type": "decimal(10,2)",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            "8000.00",
+            "5000.00",
+            "150.00"
+          ]
+        },
+        {
+          "name": "cost",
+          "type": "decimal(10,2)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            "6500.00",
+            "3800.00",
+            "60.00"
+          ]
+        },
+        {
+          "name": "stock_quantity",
+          "type": "int",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            100,
+            200,
+            500
+          ]
+        },
+        {
+          "name": "sku",
+          "type": "varchar(100)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "weight",
+          "type": "decimal(10,2)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "dimensions",
+          "type": "varchar(100)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "is_available",
+          "type": "tinyint(1)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            "2026-02-21 21:13:21",
+            "2026-02-21 21:13:21",
+            "2026-02-21 21:13:21"
+          ]
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            "2026-02-21 21:13:21",
+            "2026-02-21 21:13:21",
+            "2026-02-21 21:13:21"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "promotion_records",
+      "row_count": 0,
+      "columns": [
+        {
+          "name": "record_id",
+          "type": "int",
+          "primary_key": true,
+          "nullable": false,
+          "sample": []
+        },
+        {
+          "name": "coupon_id",
+          "type": "int",
+          "primary_key": false,
+          "nullable": false,
+          "sample": []
+        },
+        {
+          "name": "user_id",
+          "type": "int",
+          "primary_key": false,
+          "nullable": false,
+          "sample": []
+        },
+        {
+          "name": "order_id",
+          "type": "int",
+          "primary_key": false,
+          "nullable": false,
+          "sample": []
+        },
+        {
+          "name": "usage_date",
+          "type": "datetime",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "discount_applied",
+          "type": "decimal(10,2)",
+          "primary_key": false,
+          "nullable": false,
+          "sample": []
+        }
+      ]
+    },
+    {
+      "name": "refund_orders",
+      "row_count": 0,
+      "columns": [
+        {
+          "name": "refund_id",
+          "type": "int",
+          "primary_key": true,
+          "nullable": false,
+          "sample": []
+        },
+        {
+          "name": "order_id",
+          "type": "int",
+          "primary_key": false,
+          "nullable": false,
+          "sample": []
+        },
+        {
+          "name": "user_id",
+          "type": "int",
+          "primary_key": false,
+          "nullable": false,
+          "sample": []
+        },
+        {
+          "name": "refund_amount",
+          "type": "decimal(10,2)",
+          "primary_key": false,
+          "nullable": false,
+          "sample": []
+        },
+        {
+          "name": "refund_reason",
+          "type": "text",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "refund_date",
+          "type": "datetime",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "refund_status",
+          "type": "enum('Pending','Approved','Rejected','Completed')",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        }
+      ]
+    },
+    {
+      "name": "stores",
+      "row_count": 2,
+      "columns": [
+        {
+          "name": "store_id",
+          "type": "int",
+          "primary_key": true,
+          "nullable": false,
+          "sample": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "store_name",
+          "type": "varchar(100)",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            "Main Online Store",
+            "Beijing Offline Flagship"
+          ]
+        },
+        {
+          "name": "address",
+          "type": "varchar(255)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "city",
+          "type": "varchar(50)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            "Shanghai",
+            "Beijing"
+          ]
+        },
+        {
+          "name": "country",
+          "type": "varchar(50)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "phone_number",
+          "type": "varchar(20)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "email",
+          "type": "varchar(100)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "opening_date",
+          "type": "date",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "is_online",
+          "type": "tinyint(1)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "user_behavior_logs",
+      "row_count": 1000,
+      "columns": [
+        {
+          "name": "log_id",
+          "type": "int",
+          "primary_key": true,
+          "nullable": false,
+          "sample": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "int",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            37,
+            3,
+            59
+          ]
+        },
+        {
+          "name": "session_id",
+          "type": "varchar(255)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "event_time",
+          "type": "datetime",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            "2026-02-19 00:23:00",
+            "2026-02-19 15:42:00",
+            "2026-02-10 03:16:00"
+          ]
+        },
+        {
+          "name": "event_type",
+          "type": "enum('ViewProduct','AddToCart','RemoveFromCart','Checkout','Search','ClickAd','Login','Logout')",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            "Search",
+            "ViewProduct",
+            "Search"
+          ]
+        },
+        {
+          "name": "product_id",
+          "type": "int",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "search_keyword",
+          "type": "varchar(255)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "page_url",
+          "type": "text",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "ip_address",
+          "type": "varchar(45)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "device_type",
+          "type": "varchar(50)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        }
+      ]
+    },
+    {
+      "name": "users",
+      "row_count": 100,
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "int",
+          "primary_key": true,
+          "nullable": false,
+          "sample": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "username",
+          "type": "varchar(50)",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            "user_1",
+            "user_2",
+            "user_3"
+          ]
+        },
+        {
+          "name": "password_hash",
+          "type": "varchar(255)",
+          "primary_key": false,
+          "nullable": false,
+          "sample": [
+            "hash_1",
+            "hash_2",
+            "hash_3"
+          ]
+        },
+        {
+          "name": "email",
+          "type": "varchar(100)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "phone_number",
+          "type": "varchar(20)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "registration_date",
+          "type": "datetime",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            "2025-09-11 00:00:00",
+            "2025-03-10 00:00:00",
+            "2025-06-18 00:00:00"
+          ]
+        },
+        {
+          "name": "last_login_date",
+          "type": "datetime",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "user_level",
+          "type": "enum('Bronze','Silver','Gold','Platinum')",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            "Bronze",
+            "Gold",
+            "Gold"
+          ]
+        },
+        {
+          "name": "gender",
+          "type": "enum('Male','Female','Other')",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            "Female",
+            "Female",
+            "Male"
+          ]
+        },
+        {
+          "name": "birth_date",
+          "type": "date",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "city",
+          "type": "varchar(50)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            "Hangzhou",
+            "Hangzhou",
+            "Shanghai"
+          ]
+        },
+        {
+          "name": "country",
+          "type": "varchar(50)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": []
+        },
+        {
+          "name": "is_active",
+          "type": "tinyint(1)",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "name": "loyalty_points",
+          "type": "int",
+          "primary_key": false,
+          "nullable": true,
+          "sample": [
+            2226,
+            3765,
+            4050
+          ]
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "categories.parent_category_id",
+      "to": "categories.category_id"
+    },
+    {
+      "from": "customer_reviews.user_id",
+      "to": "users.user_id"
+    },
+    {
+      "from": "customer_reviews.product_id",
+      "to": "products.product_id"
+    },
+    {
+      "from": "customer_reviews.order_id",
+      "to": "orders.order_id"
+    },
+    {
+      "from": "order_items.order_id",
+      "to": "orders.order_id"
+    },
+    {
+      "from": "order_items.product_id",
+      "to": "products.product_id"
+    },
+    {
+      "from": "orders.user_id",
+      "to": "users.user_id"
+    },
+    {
+      "from": "promotion_records.coupon_id",
+      "to": "coupons.coupon_id"
+    },
+    {
+      "from": "promotion_records.user_id",
+      "to": "users.user_id"
+    },
+    {
+      "from": "promotion_records.order_id",
+      "to": "orders.order_id"
+    },
+    {
+      "from": "refund_orders.order_id",
+      "to": "orders.order_id"
+    },
+    {
+      "from": "refund_orders.user_id",
+      "to": "users.user_id"
+    },
+    {
+      "from": "user_behavior_logs.user_id",
+      "to": "users.user_id"
+    },
+    {
+      "from": "user_behavior_logs.product_id",
+      "to": "products.product_id"
+    }
+  ]
+}
