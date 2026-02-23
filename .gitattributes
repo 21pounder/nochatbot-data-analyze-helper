@@ -1,4 +1,5 @@
 frontend/package-lock.json linguist-generated
+frontend/** linguist-detectable=false
 sample_data/* linguist-vendored
 json-render-docs.md linguist-documentation
 quickstart.md linguist-documentation
