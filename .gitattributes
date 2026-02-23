@@ -2,3 +2,14 @@ frontend/package-lock.json linguist-generated
 sample_data/* linguist-vendored
 json-render-docs.md linguist-documentation
 quickstart.md linguist-documentation
+
+# Mark boilerplate/infrastructure TS as generated
+frontend/vite.config.ts linguist-generated
+frontend/src/main.tsx linguist-generated
+frontend/src/lib/* linguist-generated
+frontend/src/components/Renderer.tsx linguist-generated
+frontend/src/components/registry.tsx linguist-generated
+frontend/src/components/Row.tsx linguist-generated
+frontend/src/components/Section.tsx linguist-generated
+frontend/src/components/Metric.tsx linguist-generated
+frontend/src/components/MetricGroup.tsx linguist-generated
