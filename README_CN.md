@@ -10,25 +10,17 @@
 [![json-render](https://img.shields.io/badge/json--render-0.8-000000?logo=vercel&logoColor=white)](https://json-render.vercel.app/)
 [![Recharts](https://img.shields.io/badge/Recharts-3.7-FF6384)](https://recharts.org/)
 
-## 演示
-
-### CSV 文件分析
-
-https://github.com/user-attachments/assets/csvDemo.mp4
-
-### 数据库查询
-
-https://github.com/user-attachments/assets/databaseDemo.mp4
-
 ## 截图
 
 | 前端界面 | 推荐查询 |
 |---------|---------|
 | ![前端](resource/fronted%20(1).png) | ![推荐](resource/recommendAnalyze.png) |
 
-| 柱状图 | 饼状图 |
-|--------|--------|
-| ![柱状图](resource/zhuxing.png) | ![饼状图](resource/bingzhuang.png) |
+| 柱状图 | 折线图 | 饼状图 |
+|--------|--------|--------|
+| ![柱状图](resource/zhuxing.png) | ![折线图](resource/zhexian.png) | ![饼状图](resource/bingzhuang.png) |
+
+> 以上仅展示部分图表类型。系统还会根据数据自动生成进度条、KPI 对比卡片、带迷你趋势图的统计卡片、数据表格、告警卡片等更多组件。
 
 ## 功能介绍
 

@@ -10,25 +10,17 @@
 [![json-render](https://img.shields.io/badge/json--render-0.8-000000?logo=vercel&logoColor=white)](https://json-render.vercel.app/)
 [![Recharts](https://img.shields.io/badge/Recharts-3.7-FF6384)](https://recharts.org/)
 
-## Demo
-
-### CSV File Analysis
-
-https://github.com/user-attachments/assets/csvDemo.mp4
-
-### Database Query
-
-https://github.com/user-attachments/assets/databaseDemo.mp4
-
 ## Screenshots
 
 | Frontend | Recommended Queries |
 |----------|-------------------|
 | ![Frontend](resource/fronted%20(1).png) | ![Recommend](resource/recommendAnalyze.png) |
 
-| Bar Chart | Pie Chart |
-|-----------|-----------|
-| ![Bar](resource/zhuxing.png) | ![Pie](resource/bingzhuang.png) |
+| Bar Chart | Line Chart | Pie Chart |
+|-----------|------------|-----------|
+| ![Bar](resource/zhuxing.png) | ![Line](resource/zhexian.png) | ![Pie](resource/bingzhuang.png) |
+
+> The screenshots above show a few examples. The system also generates progress bars, KPI comparison cards, sparkline stat cards, data tables, alert cards, and more — all chosen automatically based on your data.
 
 ## What It Does
 
