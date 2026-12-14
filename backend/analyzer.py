@@ -112,8 +112,10 @@ def _recommend(df, numeric_cols, categorical_cols, label_col) -> list:
 
 
 def analyze(file_bytes: bytes, filename: str) -> dict:
-    df = read_file(file_bytes, filename)
+    return analyze_frame(read_file(file_bytes, filename), filename)
 
+
+def analyze_frame(df: pd.DataFrame, filename: str) -> dict:
     numeric_cols = df.select_dtypes(include="number").columns.tolist()
     categorical_cols = df.select_dtypes(exclude="number").columns.tolist()
 

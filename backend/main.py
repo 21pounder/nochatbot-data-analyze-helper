@@ -1,8 +1,9 @@
-from fastapi import FastAPI, Query, UploadFile
+from fastapi import FastAPI, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from analyzer import analyze
+from bundle_analysis import analyze_bundle
 from db import async_scan_schema, execute_query
 from e2b_runner import deep_analyze
 from llm import generate_spec_with_llm
@@ -39,8 +40,21 @@ class DeepRequest(BaseModel):
 
 @app.post("/analyze")
 async def analyze_file(file: UploadFile, mode: str = Query("ai")):
+    filename = file.filename or ""
+    extension = filename.rsplit(".", 1)[-1].lower()
+    if extension not in {"csv", "tsv", "json", "xlsx", "xls"}:
+        raise HTTPException(
+            status_code=415,
+            detail="不支持该文件格式，请上传 CSV、TSV、JSON 或 Excel 文件。",
+        )
     data = await file.read()
-    analysis = analyze(data, file.filename)
+    try:
+        analysis = analyze(data, filename)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=422,
+            detail=f"文件解析失败，请检查文件内容与扩展名是否一致：{e}",
+        ) from e
     if mode == "ai":
         try:
             spec = generate_spec_with_llm(analysis)
@@ -50,6 +64,14 @@ async def analyze_file(file: UploadFile, mode: str = Query("ai")):
     else:
         spec = generate_spec(analysis)
     return {"spec": spec, "analysis": analysis}
+
+
+@app.post("/analyze/files")
+def analyze_files(files: list[UploadFile], question: str = Form(""), mode: str = Query("ai")):
+    try:
+        return analyze_bundle(files, question, mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.post("/db/scan")

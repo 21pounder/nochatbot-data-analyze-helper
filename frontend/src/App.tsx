@@ -1,6 +1,7 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { Renderer, StateProvider, VisibilityProvider, ActionProvider, ValidationProvider } from "@json-render/react";
 import { registry } from "./components/registry";
+import { FileWorkspace } from "./components/FileWorkspace";
 import "./App.css";
 
 const FEATURES = [
@@ -24,7 +25,7 @@ const cardStyle = (bg: string) => ({
 });
 
 function App() {
-  const [mode, setMode] = useState<"home" | "db" | "dashboard">("home");
+  const [mode, setMode] = useState<"home" | "files" | "db" | "dashboard">("home");
   const [spec, setSpec] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [phase, setPhase] = useState("");
@@ -36,29 +37,6 @@ function App() {
   const [deepQ, setDeepQ] = useState("");
   const [deepLoading, setDeepLoading] = useState(false);
   const [deepResults, setDeepResults] = useState<any[]>([]);
-  const fileRef = useRef<HTMLInputElement>(null);
-
-  async function handleUpload(file: File) {
-    setLoading(true);
-    setPhase("正在解析数据...");
-    const form = new FormData();
-    form.append("file", file);
-    try {
-      await new Promise((r) => setTimeout(r, 600));
-      setPhase("AI 正在分析...");
-      const res = await fetch(`${API}/analyze`, { method: "POST", body: form });
-      const data = await res.json();
-      setPhase("正在构建 UI...");
-      await new Promise((r) => setTimeout(r, 500));
-      setSpec(data.spec);
-      if (data.analysis?.sample_rows) setDataCsv(JSON.stringify(data.analysis.sample_rows));
-      setMode("dashboard");
-    } catch {
-      alert("分析失败，请确认后端已启动");
-    }
-    setLoading(false);
-    setPhase("");
-  }
 
   function enterDbMode() {
     setMode("db");
@@ -129,6 +107,10 @@ function App() {
     setDeepLoading(false);
   }
 
+  if (mode === "files") {
+    return <FileWorkspace api={API} onBack={() => setMode("home")} />;
+  }
+
   if (mode === "home") {
     return (
       <div style={{ minHeight: "100vh", background: "#F4EFEA", padding: "0 16px" }}>
@@ -145,19 +127,18 @@ function App() {
           </p>
 
           {/* Two entry cards */}
-          <input ref={fileRef} type="file" accept=".csv,.xlsx,.xls,.json,.tsv" hidden onChange={(e) => e.target.files?.[0] && handleUpload(e.target.files[0])} />
           <div style={{ display: "flex", gap: 20, maxWidth: 600, margin: "0 auto" }}>
             <div
               style={cardStyle("#6FC2FF")}
-              onClick={() => !loading && fileRef.current?.click()}
+              onClick={() => !loading && setMode("files")}
               onMouseEnter={(e) => { e.currentTarget.style.boxShadow = "2px 2px 0px #383838"; e.currentTarget.style.transform = "translate(3px,3px)"; }}
               onMouseLeave={(e) => { e.currentTarget.style.boxShadow = "5px 5px 0px #383838"; e.currentTarget.style.transform = "translate(0,0)"; }}
             >
               <div style={{ fontSize: 32, marginBottom: 10 }}>📁</div>
               <div style={{ fontWeight: 700, fontSize: 15, textTransform: "uppercase" }}>
-                {loading ? phase : "上传文件分析"}
+                {loading ? phase : "文件分析"}
               </div>
-              <div style={{ color: "#383838", fontSize: 13, marginTop: 6 }}>CSV、Excel、JSON、TSV</div>
+              <div style={{ color: "#383838", fontSize: 13, marginTop: 6 }}>表格、PDF 和文本文档</div>
             </div>
             <div
               style={cardStyle("#4DD4D0")}

@@ -1,0 +1,3 @@
+UCI Wholesale Customers，https://archive.ics.uci.edu/dataset/292/wholesale+customers
+原表每行对应一个批发商客户。各品类字段为客户的年度支出，单位为原数据集的货币单位。
+Channel 和 Region 是分类编码。汇总表由原 CSV 按这两个字段分组计算，不能与明细表纵向拼接后求和。
