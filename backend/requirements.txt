@@ -8,3 +8,4 @@ memu-py
 pypdf
 xlrd>=2.0.1
 charset-normalizer
+e2b-code-interpreter>=2.11.14,<3

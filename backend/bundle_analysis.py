@@ -12,6 +12,7 @@ from charset_normalizer import from_bytes
 from pypdf import PdfReader
 
 from analyzer import analyze_frame
+from analysis_agent import analyze_with_agent, json_safe
 from llm import client
 from spec_generator import generate_spec
 
@@ -40,25 +41,18 @@ def ensure_readable(text):
     return text
 
 
-def json_safe(value):
-    if isinstance(value, dict):
-        return {str(key): json_safe(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [json_safe(item) for item in value]
-    if isinstance(value, float) and not math.isfinite(value):
-        return None
-    if isinstance(value, (str, bool, int, float)):
-        return value
-    if pd.api.types.is_scalar(value) and pd.isna(value):
-        return None
-    return str(value)
-
-
 def profile(frame, name, location):
     if frame.empty:
         raise ValueError("表格没有数据行")
     frame.columns = frame.columns.map(str)
     frame = frame.replace([math.inf, -math.inf], float("nan"))
+    # Keep the complete parsed table available for question-driven analysis.
+    full_frame = frame
+    # Nested cells cannot be grouped by Pandas until represented as scalar values.
+    frame = frame.copy()
+    for column in frame.select_dtypes(exclude="number").columns:
+        frame[column] = frame[column].map(lambda value: json.dumps(value, ensure_ascii=False, default=str)
+                                           if isinstance(value, (dict, list)) else value)
     missing = {column: int(count) for column, count in frame.isna().sum().items() if count}
     notes = [f"{len(missing)} 列含缺失值"] if missing else []
     full_columns = len(frame.columns)
@@ -67,7 +61,7 @@ def profile(frame, name, location):
         keep = [col for col in frame.columns if not re.fullmatch(r"\d{4}", col)][:8]
         keep = keep + time_columns[-12:] if time_columns else list(frame.columns[:20])
         frame = frame.loc[:, keep]
-        notes.append(f"原表 {full_columns} 列，本报告统计其中 {len(keep)} 列")
+        notes.append(f"原表 {full_columns} 列，基础统计覆盖其中 {len(keep)} 列，Agent 可访问完整表格")
     stats = json_safe(analyze_frame(frame, name))
     # The original chart generator removes nulls from each series independently.
     # Exclude those series from line charts to preserve the row-to-label mapping.
@@ -82,6 +76,10 @@ def profile(frame, name, location):
                 continue
         if chart["chart"] == "ProgressBar" and chart["value"] is None:
             continue
+        if chart["chart"] == "BarChart":
+            chart["data"] = {key: value for key, value in chart["data"].items() if value is not None}
+            if not chart["data"]:
+                continue
         filtered.append(chart)
     stats["recommendations"] = filtered
     stats["sample_rows"] = [
@@ -89,7 +87,7 @@ def profile(frame, name, location):
          for key, value in row.items()}
         for row in stats["sample_rows"]
     ]
-    return {"name": name, "location": location, "kind": "table", "notes": notes, "stats": stats}
+    return {"name": name, "location": location, "kind": "table", "notes": notes, "stats": stats, "frame": full_frame}
 
 
 def choose_excerpts(parts, question):
@@ -168,6 +166,7 @@ def synthesize(sources, question):
                 '区分统计事实、文档说法和待验证解释。'
                 '引用给定来源 ID，只使用证据中的数值。没有连接或分组结果时，不能假设已经连接或汇总。'
                 '文档只有节选，统计代表其实际口径。证据不足时明确回答缺什么。最多 5 条结论。'
+                'preview 只是前几行样本；row_count 与 summary 的统计指标覆盖被统计列的所有数据行。'
             )},
             {"role": "user", "content": json.dumps({"question": question, "sources": evidence}, ensure_ascii=False)},
         ],
@@ -234,21 +233,35 @@ def analyze_bundle(files, question, mode):
     if not sources:
         raise ValueError("没有可分析的文件：" + "；".join(f"{f['name']}：{f['error']}" for f in failures))
     findings = []
-    limitations = ["文档解读基于显示的节选。多份表格分别统计，未自动连接或合并。"]
-    if len(sources) > 18:
-        limitations.append("AI 综合解读最多使用前 18 个来源，其他来源仍可在报告中查看。")
+    limitations = ["文档解读基于显示的节选。"]
+    analysis_steps = []
+    derived_sources = []
+    spec = None
     if mode == "ai":
-        try:
-            findings, model_limits = synthesize(sources, question)
-            limitations.extend(model_limits)
-        except Exception as exc:
-            print(f"Bundle synthesis failed: {type(exc).__name__}")
-            limitations.append("AI 综合解读暂不可用，已保留统计图表和原文节选。")
-    spec = report_spec(sources)
+        agent = analyze_with_agent(sources, question)
+        findings = agent["findings"]
+        limitations.extend(agent["limitations"])
+        analysis_steps = agent["analysis_steps"]
+        derived_sources = agent["sources"]
+        spec = agent["spec"]
+        if not findings and not derived_sources:
+            if len(sources) > 18:
+                limitations.append("备用 AI 综合解读最多使用前 18 个来源。")
+            try:
+                findings, model_limits = synthesize(sources, question)
+                limitations.extend(model_limits)
+            except Exception as exc:
+                print(f"Bundle synthesis failed: {type(exc).__name__}")
+                limitations.append("AI 综合解读暂不可用，已保留统计图表和原文节选。")
+    if spec is None:
+        spec = report_spec(sources)
+    if mode != "ai" or not derived_sources:
+        limitations.append("多份表格的基础统计分别计算。")
     for source in sources:
         if source["kind"] == "table":
             stats = source.pop("stats")
+            frame = source.pop("frame")
             source["row_count"] = stats["row_count"]
-            source["columns"] = stats["columns"]["numeric"] + stats["columns"]["categorical"]
-    return {"question": question, "spec": spec, "sources": sources, "findings": findings,
-            "limitations": limitations, "failures": failures}
+            source["columns"] = list(frame.columns)
+    return {"question": question, "spec": spec, "sources": sources + derived_sources, "findings": findings,
+            "limitations": limitations, "failures": failures, "analysis_steps": analysis_steps}
