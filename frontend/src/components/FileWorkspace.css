@@ -27,3 +27,9 @@
 .files-excerpt { margin-top: 8px; }
 .files-excerpt blockquote { padding: 8px 12px; border-left: 2px solid #7297cc; background: #f4f8ff; white-space: pre-wrap; }
 .files-charts { min-width: 0; overflow-wrap: anywhere; }
+.files-steps { padding-left: 22px; }
+.files-steps a { color: #174b96; margin-left: 5px; }
+.files-result-table { overflow-x: auto; margin-top: 8px; }
+.files-result-table table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.files-result-table th, .files-result-table td { padding: 7px 9px; text-align: left; border-bottom: 1px solid #e1e9f3; }
+.files-result-table th { background: #f4f8ff; }

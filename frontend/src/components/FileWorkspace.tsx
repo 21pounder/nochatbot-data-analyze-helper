@@ -6,11 +6,17 @@ import "./FileWorkspace.css";
 
 type FileChoice = { key: string; path: string; file: File; selected: boolean };
 type Source = { id: string; name: string; location: string; notes: string[]; row_count?: number;
+  kind?: string; columns?: string[]; rows?: (string | number | boolean | null)[][];
   excerpts?: { location: string; text: string }[] };
 type Report = {
   question: string; spec: Spec | null; sources: Source[];
   findings: { text: string; sources: string[] }[];
   failures: { name: string; location: string; error: string }[]; limitations: string[];
+  analysis_steps?: { tool: string; purpose: string; result_id?: string; error?: string }[];
+};
+const TOOL_NAMES: Record<string, string> = {
+  inspect_data: "检查数据", filter_data: "筛选数据", group_by: "分组聚合",
+  correlation: "相关性分析", join_tables: "关联表格", run_python: "沙箱代码执行",
 };
 const EXTENSIONS = ".csv,.tsv,.xls,.xlsx,.json,.txt,.md,.pdf";
 const supported = new Set(EXTENSIONS.split(","));
@@ -85,13 +91,28 @@ export function FileWorkspace({ api, onBack }: { api: string; onBack: () => void
           {finding.text} {finding.sources.map(id => <a key={id} href={`#evidence-${id}`}>{id}</a>)}
         </li>)}</ul>
       </section>}
+      {!!report.analysis_steps?.length && <section className="files-panel">
+        <h2>Agent 分析过程</h2>
+        <ol className="files-steps">{report.analysis_steps.map((step, index) => <li key={index}>
+          <strong>{TOOL_NAMES[step.tool] ?? step.tool}</strong> · {step.purpose}
+          {step.result_id && <a href={`#evidence-${step.result_id}`}> {step.result_id}</a>}
+          {step.error && <p className="files-errors">{step.error}</p>}
+        </li>)}</ol>
+      </section>}
       <section className="files-panel">
         <h2>资料来源与证据</h2>
         {report.sources.map(source => <details id={`evidence-${source.id}`} key={source.id}
           open={source.excerpts ? true : undefined} className="files-evidence">
           <summary>{source.id} · {source.name} · {source.location}</summary>
-          {source.row_count !== undefined && <p>{source.row_count.toLocaleString()} 行数据，详见下方统计图表。</p>}
+          {source.row_count !== undefined && <p>{source.row_count.toLocaleString()} 行数据。</p>}
           {source.notes.map(note => <p key={note}>{note}</p>)}
+          {source.rows && source.columns && <div className="files-result-table">
+            <table><thead><tr>{source.columns.map(column => <th key={column}>{column}</th>)}</tr></thead>
+              <tbody>{source.rows.map((row, index) => <tr key={index}>{row.map((value, column) =>
+                <td key={column}>{value == null ? "—" : String(value)}</td>)}</tr>)}</tbody>
+            </table>
+            {source.row_count !== undefined && source.row_count > source.rows.length && <p>展示前 {source.rows.length} 行。</p>}
+          </div>}
           {source.excerpts?.map(excerpt => <div className="files-excerpt" key={excerpt.location}>
             <strong>{excerpt.location}</strong><blockquote>{excerpt.text}</blockquote>
           </div>)}
@@ -145,7 +166,7 @@ export function FileWorkspace({ api, onBack }: { api: string; onBack: () => void
         <p>留空时生成资料概览。最多 12 个文件，单文件 32 MiB，总计 64 MiB。</p>
         {selectionNote && <p role="status">{selectionNote}</p>}
         {(error || limitMessage) && <p className="files-errors" role="alert">{error || limitMessage}</p>}
-        {busy && <p role="status">正在解析文件并生成报告…</p>}
+        {busy && <p role="status">正在解析文件、执行迭代分析并生成报告…</p>}
         <button className="files-primary" type="submit" disabled={busy || !selected.length || Boolean(limitMessage)}>生成报告</button>
       </form>
     </>}
