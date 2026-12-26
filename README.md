@@ -1,138 +1,133 @@
 # NoChatbot Data Analyze Helper
 
-**[English](./README.md) | [中文](./README_CN.md)**
+**English** · [中文](./README_CN.md)
 
-> Upload any dataset or connect a database. AI analyzes it and builds an interactive dashboard in real time. No chatbot. No conversation. Just results.
+Upload tables and documents together. Ask a question or leave it blank for an overview. Follow a finding back to its source, inspect intermediate calculations, and explore the charts. You can also query MySQL using natural language or SQL.
 
-[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![json-render](https://img.shields.io/badge/json--render-0.8-000000?logo=vercel&logoColor=white)](https://json-render.vercel.app/)
-[![Recharts](https://img.shields.io/badge/Recharts-3.7-FF6384)](https://recharts.org/)
+![Agent report with evidence links](./resource/agent-analysis-report.png)
 
-## Screenshots
+## Try a report
 
-| Frontend | Recommended Queries |
-|----------|-------------------|
-| ![Frontend](resource/fronted%20(1).png) | ![Recommend](resource/recommendAnalyze.png) |
+After [starting both services](#quick-start), open [localhost:5173](http://localhost:5173), choose **文件分析** (file analysis), select **选择文件** and upload [sales_data.csv](./sample_data/sales_data.csv). Enter the following question and click **生成报告** (generate report).
 
-| Bar Chart | Line Chart | Pie Chart |
-|-----------|------------|-----------|
-| ![Bar](resource/zhuxing.png) | ![Line](resource/zhexian.png) | ![Pie](resource/bingzhuang.png) |
+> Rank the top three months by Sales in descending order. Include Profit for each month, show a bar chart, and explain how you ranked them.
 
-> The screenshots above show a few examples. The system also generates progress bars, KPI comparison cards, sparkline stat cards, data tables, alert cards, and more — all chosen automatically based on your data.
+Under **Agent 分析过程**, inspect the tool calls. Follow a result link such as `A1` to see its input IDs, row count and calculated values. Compare them with `Month`, `Sales` and `Profit` in the CSV. The model chooses the steps, and the backend assigns IDs in execution order.
 
-## What It Does
+## Quick start
 
-Most data analysis tools require you to describe what you want in a chat interface. This project takes a different approach:
-
-**Mode 1 — File Upload:**
-1. Upload a file (CSV, Excel, JSON, or TSV)
-2. AI automatically detects column types, calculates statistics, finds correlations, and recommends visualizations
-3. A unique dashboard is generated on the fly
-
-**Mode 2 — Database Query:**
-1. Connect to a MySQL database and scan the schema
-2. AI generates recommended analytical queries based on your data
-3. Ask questions in natural language — they're converted to SQL automatically
-4. Or write SQL directly — results are visualized the same way
-
-No prompting. No back-and-forth. One action, one dashboard.
-
-## Features
-
-- **Zero-conversation workflow** — drag & drop a file or ask a question, get a full dashboard
-- **Smart data detection** — automatically identifies time-series, categories, percentages, and correlations
-- **Dynamic UI generation** — AI generates a unique layout for each dataset using [json-render](https://json-render.vercel.app/)
-- **Rich visualizations** — line charts, bar charts, pie charts, progress bars, KPI cards with sparklines
-- **AI-powered insights** — each chart includes a summary highlighting key takeaways
-- **Database integration** — connect MySQL, scan schema, get AI-recommended queries
-- **Natural language queries** — ask questions in plain language, get SQL + visualizations
-- **Deep analysis** — optional e2b sandbox for advanced multi-step research
-- **Multi-format support** — CSV, TSV, JSON, XLSX/XLS
-- **Bilingual** — handles both English and Chinese data natively
-- **Graceful fallback** — if the LLM is unavailable, a template engine generates the dashboard instead
-- **Recommendation caching** — recommended queries are cached on server startup (configurable TTL)
-
-## Architecture
-
-```
-┌──────────────┐                        ┌──────────────────────────────┐
-│   Frontend   │  POST /analyze         │          Backend             │
-│  React 19    │ ────────────────────▶  │                              │
-│  + Vite      │                        │  analyzer.py  → stats        │
-│  + Recharts  │  POST /db/query        │  llm.py       → AI spec     │
-│  + json-render ────────────────────▶  │  nl2sql.py    → NL to SQL   │
-│              │                        │  db.py        → MySQL        │
-│              │  JSON spec             │  e2b_runner.py→ deep analysis│
-│              │ ◀────────────────────  │  spec_generator.py (fallback)│
-└──────────────┘                        └──────────────────────────────┘
-```
-
-## Quick Start
+These Windows PowerShell examples use uv, Python 3.14, Node.js 24 and npm. Start each terminal at the repository root.
 
 ### Backend
 
-```bash
+For file analysis, skip the optional MySQL memory package `memu-py` to avoid conflicting Python version constraints. Install the model client and environment loader explicitly.
+
+```powershell
 cd backend
-pip install -r requirements.txt
+uv venv --python 3.14 .venv
+.\.venv\Scripts\Activate.ps1
+Get-Content requirements.txt | Where-Object { $_ -notmatch '^memu-py' } | uv pip install -r - openai python-dotenv
 ```
 
-Create a `.env` file:
+Create `backend/.env` and replace the placeholders with settings for an OpenAI-compatible Chat Completions endpoint that supports tool calling. The backend initializes its clients at import time and requires `LLM_API_KEY`. For the statistics-only example below, you can set the key to `local-demo` and use `mode=template`.
 
-```env
+```dotenv
 LLM_API_KEY=your-api-key
-LLM_BASE_URL=your-base-url
-LLM_MODEL=claude-opus-4-6-thinking   # optional
-
-# Database (optional, for DB mode)
-DB_HOST=localhost
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=your-password
-DB_NAME=your-database
-
-# Cache
-REC_CACHE_TTL=3600   # recommendation cache TTL in seconds, default 1h
+LLM_BASE_URL=https://example.com/v1
+LLM_MODEL=your-tool-calling-model
 ```
 
-```bash
-uvicorn main:app --reload --port 8000
+```powershell
+python -m uvicorn main:app --reload --port 8000
 ```
+
+Open the [API docs](http://localhost:8000/docs). Startup attempts to warm the MySQL recommendation cache. A failed warm-up still allows file analysis.
 
 ### Frontend
 
-```bash
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`.
+### Statistics only
 
-## API Endpoints
+Run this command from the repository root. This request skips the Agent and AI synthesis. Look for the original table in `sources` and chart definitions in `spec`. The web UI uses `mode=ai` by default.
 
-| Method | Path | Description |
-|--------|------|-------------|
-| POST | `/analyze` | Upload file → analysis → dashboard spec |
-| POST | `/db/scan` | Scan MySQL database schema |
-| GET | `/db/recommend` | Get AI-recommended queries (cached) |
-| POST | `/db/query` | Natural language → SQL → dashboard spec |
-| POST | `/db/query-sql` | Direct SQL → dashboard spec |
-| POST | `/analyze/deep` | Deep analysis via e2b sandbox |
+```powershell
+curl.exe -F "files=@sample_data/sales_data.csv" "http://localhost:8000/analyze/files?mode=template"
+```
 
-## Tech Stack
+## How file analysis works
 
-| Layer | Technology | Purpose |
-|-------|-----------|---------|
-| Backend | [Python](https://www.python.org/) + [FastAPI](https://fastapi.tiangolo.com/) | API server & data analysis |
-| Data | [Pandas](https://pandas.pydata.org/) | Parsing, statistics, correlation |
-| Database | [PyMySQL](https://pymysql.readthedocs.io/) | MySQL connection & queries |
-| AI | OpenAI-compatible API | Spec generation, NL2SQL, recommendations |
-| Frontend | [React 19](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/) | UI rendering |
-| UI Engine | [json-render](https://json-render.vercel.app/) | Dynamic component rendering from JSON specs |
-| Charts | [Recharts](https://recharts.org/) | Line, bar, pie charts & sparklines |
-| Validation | [Zod](https://zod.dev/) | Component prop schema validation |
+Drop files or select a folder and review the selection. The browser submits one multipart `files` field per selected file and an optional `question` of up to 1,000 characters.
+
+| Input | Coverage |
+| --- | --- |
+| One request | 1–12 files, up to 32 MiB each and 64 MiB combined |
+| CSV, TSV, JSON, XLS, XLSX | Each table has its own profile. The first eight sheets of each workbook are processed. |
+| TXT, Markdown, text PDFs | Up to four excerpts per document, each up to 700 characters. PDF extraction covers the first 80 pages. Run OCR on image-only scans first. |
+
+```mermaid
+flowchart TD
+    upload["Select files or a folder"] --> parse["Parse inputs and assign source IDs S1, S2…"]
+    parse -->|No usable sources| invalid["HTTP 422"]
+    parse -->|AI mode| agent["Model selects a tool based on the question and evidence"]
+    agent -->|Within budget| tools["Inspect, filter, aggregate, join, correlate or run Python"]
+    tools -->|Result ID A1, A2… or tool error| agent
+    agent -->|Submit report| check["Validate references and build charts"]
+    check --> render["Render findings, evidence and charts"]
+    parse -->|Template mode| stats["Per-table statistics and document excerpts"]
+    stats --> render
+```
+
+| Stage | How to follow the data |
+| --- | --- |
+| [Parsing](./backend/bundle_analysis.py) | `analyze_bundle` calls `inspect_file` and assigns one source ID per usable sheet, table or document. Tools can access full tables. Document excerpts include line or page locations. |
+| [Tool execution](./backend/analysis_agent.py) | `analyze_with_agent` allows up to six regular rounds and 12 analysis calls. Tools inspect, filter, group, compute correlations, join tables or run Python in E2B. Joins validate explicit keys and the declared relationship. |
+| [Intermediate results](./backend/analysis_agent.py) | A computed table gets an `A` ID for use in later steps. Each result is limited to 250,000 rows and 100 columns. Computed table previews and Agent charts use the first 30 rows, so sort before plotting a ranking. |
+| [Report assembly](./backend/analysis_agent.py) | The model submits findings, limitations and chart choices through `finish_analysis`. The backend keeps findings that cite existing IDs and builds charts from computed tables. Check the evidence to verify the interpretation. |
+| [Rendering](./frontend/src/components/FileWorkspace.tsx) | `analysis_steps` records tool purposes, outputs and errors. Links in `findings` point to `sources`. The json-render `Renderer` maps `spec` to the [component registry](./frontend/src/components/registry.tsx). |
+
+### What happens when a step fails?
+
+| Failure | Report behavior |
+| --- | --- |
+| A file fails to parse | The backend records it in `failures` and continues with usable sources. An invalid file count, an oversized batch or zero usable sources returns HTTP 422. |
+| An invalid argument or join relationship | The backend records the error in `analysis_steps` and sends it back to the model. The model can revise its arguments within the remaining budget. Once the budget runs out, the model is asked to finish. |
+| Model timeout or rate limit | Agent and fallback requests use a 45-second client timeout with zero SDK retries. Completed tables survive an Agent error. When both valid findings and derived tables are absent, the backend tries synthesis over the first 18 sources. A second failure appears in `limitations`. |
+| No usable chart specification | The backend builds charts from the individual table profiles. Document-only reports can consist of text and excerpts. Review `limitations` and `failures` for missing coverage. |
+
+For example, a damaged Q4 file can still leave three quarters of usable charts. Check coverage before treating a subtotal as annual revenue. Each submission runs within one HTTP request. Submitting it again repeats the work, and a server restart requires a fresh upload.
+
+## Data sharing and optional services
+
+AI mode sends the question, schema details, document excerpts and tool observations such as sample rows to the model provider.
+
+- **E2B** Set `E2B_API_KEY` in `backend/.env` for `run_python` and deep analysis. The file Agent uploads selected input tables to a remote sandbox with internet access disabled and a 25-second timeout per code execution.
+- **MySQL** Configure `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` and `DB_NAME` in `backend/.env`. Recommended questions are cached in memory for `REC_CACHE_TTL` seconds (default 3,600). File analysis runs independently of MySQL.
+- **memU** An explicit database scan attempts to memorize the schema via the optional `memu-py` package. [Recommendations and SQL generation](./backend/nl2sql.py) read schema metadata via `get_meta()`. File analysis reuses sources and computed tables within the current request.
+
+## API
+
+| Method and path | Purpose |
+| --- | --- |
+| `POST /analyze/files` | File workspace. Submit repeated multipart `files` fields and an optional `question`. The query parameter `mode` defaults to `ai`. Returns sources, steps, findings, limitations, failures and a chart spec. |
+| `POST /analyze` | Upload one table as `file` to receive `analysis` and `spec`. |
+| `POST /analyze/deep` | Send `data_csv` and `question` for deep analysis in E2B. |
+| `POST /db/scan` · `GET /db/recommend` | Scan MySQL schema or retrieve recommended questions. |
+| `POST /db/query` · `POST /db/query-sql` | Submit `question` or `sql`, respectively, to receive SQL, statistics and a dashboard spec. |
+
+## Screenshots
+
+| Home | Recommended queries |
+| --- | --- |
+| ![Home](./resource/fronted%20%281%29.png) | ![Recommendations](./resource/recommendAnalyze.png) |
+
+| Bar chart | Line chart | Pie chart |
+| --- | --- | --- |
+| ![Bar](./resource/zhuxing.png) | ![Line](./resource/zhexian.png) | ![Pie](./resource/bingzhuang.png) |
 
 ## License
 
